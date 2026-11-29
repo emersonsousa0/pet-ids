@@ -18,8 +18,12 @@ PESOS_CIA = {
 }
 
 # 1. Carregamento e limpeza básica dos cabeçalhos
-base_dir = Path(__file__).resolve().parent
-caminho_csv = base_dir / "datasets" / "Dataset_completo.csv"
+repo_dir = Path(__file__).resolve().parents[1]
+
+out_dir = repo_dir / "docs" / "metrics"
+out_dir.mkdir(parents=True, exist_ok=True)
+
+caminho_csv = repo_dir / "data" / "Dataset_completo.csv"
 df = pd.read_csv(caminho_csv, low_memory=False)
 df.columns = df.columns.str.strip()
 
@@ -130,7 +134,7 @@ tabela_pareto = pd.DataFrame({
 print("=== ANÁLISE DE PARETO POR IMPACTO CIA (TRÁFEGO MALICIOSO) ===")
 print(tabela_pareto.to_string(index=False))
 
-tabela_pareto.to_csv(base_dir / "tabela_pareto_dataset_completo.csv", index=False)
+tabela_pareto.to_csv(out_dir / "tabela_pareto_dataset_completo.csv", index=False)
 
 # 6. Geração do Gráfico de Pareto
 fig, ax1 = plt.subplots(figsize=(10, 5.5))
@@ -178,5 +182,5 @@ plt.title(
 ax2.legend(loc="center right")
 plt.tight_layout()
 
-plt.savefig(base_dir / "pareto_dataset_completo.png", dpi=150)
+plt.savefig(out_dir / "pareto_dataset_completo.png", dpi=150)
 plt.show()

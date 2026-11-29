@@ -39,7 +39,7 @@ Essa distinção garante transparência técnica: as classes representam perfis 
 
 ## 3. Metodologia de Cálculo de Impacto e Critérios CIA
 
-Para atender ao requisito de **impacto**, o script `paretoAnalysis/ParetoCalculation.py` calcula o **Impacto CIA** como métrica principal e também registra a **Frequência** e o **Volume de Dados (`sbytes + dbytes`)** de cada categoria inferida.
+Para atender ao requisito de **impacto**, o script `scripts/analise_pareto.py` calcula o **Impacto CIA** como métrica principal e também registra a **Frequência** e o **Volume de Dados (`sbytes + dbytes`)** de cada categoria inferida.
 
 ### 3.1. Métrica Principal: Impacto CIA (`Frequência × Score_CIA`)
 A severidade técnica é definida em `PESOS_CIA` a partir dos pilares **Confidencialidade (`C`)**, **Integridade (`I`)** e **Disponibilidade (`A`)** (escala de 1 a 5 por dimensão):
