@@ -26,3 +26,8 @@ data/*
 !data/README.md
 *.pcap
 *.pcapng
+
+# MLflow (dados e artefatos locais)
+mlflow.db
+mlartifacts/
+mlruns/

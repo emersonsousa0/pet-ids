@@ -1,6 +1,7 @@
 {
     "experimento": "baseline_random_forest",
     "dataset": "Dataset_resumido.csv",
+    "dataset_sha256": "bd775a4e982055794c8feda3d4cfcb7ddcea1c4d4e4c4048f0cfcaf8bcd23445",
     "recorte": "registros com dur preenchida",
     "total_registros": 32672,
     "registros_treino": 26137,
@@ -8,6 +9,7 @@
     "proporcao_teste": 0.2,
     "random_state": 42,
     "modelo": "RandomForestClassifier",
+    "status_modelo": "baseline_pending_approval",
     "parametros": {
         "n_estimators": 200,
         "class_weight": "balanced",
