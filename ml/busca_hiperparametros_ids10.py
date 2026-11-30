@@ -321,7 +321,7 @@ def executar(
             if isinstance(dados_salvos, dict) and "modelos" in dados_salvos:
                 resultados = dados_salvos["modelos"]
                 print(f"Checkpoints prévios carregados de {output_path} ({len(resultados)} modelos existentes).")
-        except Exception:
+        except (OSError, json.JSONDecodeError, TypeError):
             resultados = {}
 
     def atualizar_e_salvar() -> None:
@@ -359,7 +359,7 @@ def executar(
                 n_jobs=n_jobs,
             )
             atualizar_e_salvar()
-        except Exception as exc:
+        except (ValueError, RuntimeError, OSError) as exc:
             print(f"[Random Forest] Erro durante tuning: {exc}")
             resultados["random_forest"] = {"error": str(exc)}
             atualizar_e_salvar()
@@ -384,7 +384,7 @@ def executar(
                 n_jobs=n_jobs,
             )
             atualizar_e_salvar()
-        except (ImportError, Exception) as exc:
+        except (ValueError, RuntimeError, OSError) as exc:
             print(f"[XGBoost] Erro ou não instalado: {exc}")
             resultados["xgboost"] = {"skipped": True, "reason": str(exc)}
             atualizar_e_salvar()
@@ -408,7 +408,7 @@ def executar(
                 n_jobs=n_jobs,
             )
             atualizar_e_salvar()
-        except (ImportError, Exception) as exc:
+        except (ValueError, RuntimeError, OSError) as exc:
             print(f"[LightGBM] Erro ou não instalado: {exc}")
             resultados["lightgbm"] = {"skipped": True, "reason": str(exc)}
             atualizar_e_salvar()
@@ -425,7 +425,7 @@ def executar(
                 thread_count=n_jobs,
             )
             atualizar_e_salvar()
-        except Exception as exc:
+        except (ValueError, RuntimeError, OSError) as exc:
             print(f"[CatBoost] Erro durante tuning: {exc}")
             resultados["catboost"] = {"error": str(exc)}
             atualizar_e_salvar()
@@ -442,7 +442,7 @@ def executar(
                 n_jobs=n_jobs,
             )
             atualizar_e_salvar()
-        except Exception as exc:
+        except (ValueError, RuntimeError, OSError) as exc:
             print(f"[Isolation Forest] Erro durante tuning: {exc}")
             resultados["isolation_forest"] = {"error": str(exc)}
             atualizar_e_salvar()
