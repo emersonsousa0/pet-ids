@@ -1,0 +1,153 @@
+{
+  "task": "IDS 10",
+  "etapa": "Avaliacao Padronizada no Mesmo Conjunto de Teste",
+  "registros_treino_usados": 60000,
+  "registros_teste": 73604,
+  "resultados": [
+    {
+      "modelo": "Random Forest",
+      "melhores_hiperparametros": "{\"n_estimators\": 200, \"min_samples_split\": 5, \"max_features\": \"log2\", \"max_depth\": 10, \"n_jobs\": 2}",
+      "recall": 0.9807,
+      "precisao": 0.993,
+      "f1_score": 0.9868,
+      "pr_auc": 0.9966,
+      "fpr": 0.074329,
+      "fpr_pct": 7.4329,
+      "tempo_treino_s": 2.53,
+      "tempo_inferencia_s": 0.7761,
+      "latencia_ms_por_fluxo": 0.010544,
+      "matriz_confusao": {
+        "tn": 5791,
+        "fp": 465,
+        "fn": 1301,
+        "tp": 66047,
+        "matriz": [
+          [
+            5791,
+            465
+          ],
+          [
+            1301,
+            66047
+          ]
+        ]
+      }
+    },
+    {
+      "modelo": "XGBoost",
+      "melhores_hiperparametros": "{\"subsample\": 1.0, \"n_estimators\": 200, \"max_depth\": 8, \"learning_rate\": 0.03, \"colsample_bytree\": 0.8, \"n_jobs\": 2}",
+      "recall": 0.9787,
+      "precisao": 0.9931,
+      "f1_score": 0.9858,
+      "pr_auc": 0.9965,
+      "fpr": 0.07305,
+      "fpr_pct": 7.305,
+      "tempo_treino_s": 0.86,
+      "tempo_inferencia_s": 0.395,
+      "latencia_ms_por_fluxo": 0.005366,
+      "matriz_confusao": {
+        "tn": 5799,
+        "fp": 457,
+        "fn": 1436,
+        "tp": 65912,
+        "matriz": [
+          [
+            5799,
+            457
+          ],
+          [
+            1436,
+            65912
+          ]
+        ]
+      }
+    },
+    {
+      "modelo": "LightGBM",
+      "melhores_hiperparametros": "{\"subsample_for_bin\": 50000, \"num_leaves\": 31, \"n_estimators\": 200, \"learning_rate\": 0.03, \"n_jobs\": 2}",
+      "recall": 0.9809,
+      "precisao": 0.9931,
+      "f1_score": 0.987,
+      "pr_auc": 0.9965,
+      "fpr": 0.073849,
+      "fpr_pct": 7.3849,
+      "tempo_treino_s": 0.89,
+      "tempo_inferencia_s": 0.8939,
+      "latencia_ms_por_fluxo": 0.012145,
+      "matriz_confusao": {
+        "tn": 5794,
+        "fp": 462,
+        "fn": 1283,
+        "tp": 66065,
+        "matriz": [
+          [
+            5794,
+            462
+          ],
+          [
+            1283,
+            66065
+          ]
+        ]
+      }
+    },
+    {
+      "modelo": "CatBoost",
+      "melhores_hiperparametros": "{\"iterations\": 200, \"depth\": 8, \"learning_rate\": 0.03, \"thread_count\": 2}",
+      "recall": 0.9754,
+      "precisao": 0.9931,
+      "f1_score": 0.9842,
+      "pr_auc": 0.9965,
+      "fpr": 0.07257,
+      "fpr_pct": 7.257,
+      "tempo_treino_s": 8.29,
+      "tempo_inferencia_s": 0.1218,
+      "latencia_ms_por_fluxo": 0.001655,
+      "matriz_confusao": {
+        "tn": 5802,
+        "fp": 454,
+        "fn": 1660,
+        "tp": 65688,
+        "matriz": [
+          [
+            5802,
+            454
+          ],
+          [
+            1660,
+            65688
+          ]
+        ]
+      }
+    },
+    {
+      "modelo": "Isolation Forest",
+      "melhores_hiperparametros": "{\"n_estimators\": 300, \"max_samples\": 512, \"contamination\": 0.05, \"n_jobs\": 2}",
+      "recall": 0.1195,
+      "precisao": 0.9663,
+      "f1_score": 0.2127,
+      "pr_auc": 0.9737,
+      "fpr": 0.044917,
+      "fpr_pct": 4.4917,
+      "tempo_treino_s": 1.58,
+      "tempo_inferencia_s": 1.4962,
+      "latencia_ms_por_fluxo": 0.020328,
+      "matriz_confusao": {
+        "tn": 5975,
+        "fp": 281,
+        "fn": 59298,
+        "tp": 8050,
+        "matriz": [
+          [
+            5975,
+            281
+          ],
+          [
+            59298,
+            8050
+          ]
+        ]
+      }
+    }
+  ]
+}
