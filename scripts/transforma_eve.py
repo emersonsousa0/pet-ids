@@ -2,7 +2,7 @@
 
 Alinhado as colunas mapeaveis de docs/contracts/features_contract_v0.yaml e
 as observacoes de docs/decisions/ADR-001-extrator.md. Colunas ausentes no flow
-do eve.json ou dependentes de captura bruta/merge/rotulacao (como sttl, swin,
+do eve.json ou dependentes de capturas bruta/merge/rotulacao (como sttl, swin,
 stcpb, dtcpb, synack, ackdat, trans_depth, ct_state_ttl e Label) nao sao
 forjadas pelo evento flow.
 """
