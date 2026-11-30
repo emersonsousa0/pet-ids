@@ -132,7 +132,7 @@ def construir_pipeline_random_forest(params: dict[str, Any] | None = None) -> Pi
         "max_features": "sqrt",
         "class_weight": "balanced",
         "random_state": RANDOM_STATE,
-        "n_jobs": -1,
+        "n_jobs": 1,
     }
     if params:
         cfg.update(params)
@@ -165,8 +165,9 @@ def construir_pipeline_xgboost(
         "colsample_bytree": 0.8,
         "scale_pos_weight": scale_pos_weight,
         "eval_metric": "logloss",
+        "tree_method": "hist",
         "random_state": RANDOM_STATE,
-        "n_jobs": -1,
+        "n_jobs": 1,
     }
     if params:
         cfg.update(params)
@@ -197,7 +198,7 @@ def construir_pipeline_lightgbm(
         "learning_rate": 0.1,
         "scale_pos_weight": scale_pos_weight,
         "random_state": RANDOM_STATE,
-        "n_jobs": -1,
+        "n_jobs": 1,
         "verbose": -1,
     }
     if params:
@@ -227,6 +228,7 @@ def construir_modelo_catboost(params: dict[str, Any] | None = None) -> Any:
         "auto_class_weights": "Balanced",
         "random_seed": RANDOM_STATE,
         "verbose": 0,
+        "thread_count": 1,
     }
     if params:
         cfg.update(params)
@@ -268,7 +270,7 @@ def construir_pipeline_isolation_forest(params: dict[str, Any] | None = None) ->
         "max_samples": "auto",
         "contamination": "auto",
         "random_state": RANDOM_STATE,
-        "n_jobs": -1,
+        "n_jobs": 1,
     }
     if params:
         cfg.update(params)
