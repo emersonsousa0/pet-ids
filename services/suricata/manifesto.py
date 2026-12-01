@@ -15,8 +15,8 @@ import hashlib
 import json
 import os
 import subprocess
+import time
 from collections import Counter
-from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -90,7 +90,7 @@ def main() -> None:
 
     manifesto = {
         "task": "IDS 14",
-        "gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "gerado_em": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "suricata": {
             **build_info(),
             "imagem_docker": os.environ.get("IDS_SURICATA_IMAGEM", "desconhecida"),

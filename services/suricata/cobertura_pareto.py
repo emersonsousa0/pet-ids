@@ -296,8 +296,10 @@ def gerar_markdown(resultado: dict) -> str:
         f"- Fluxos no eve.json: {resultado['fluxos_total']}",
         f"- Regras habilitadas no suricata.rules: {resultado['regras_habilitadas']}",
         "",
-        "| # | Categoria | 80/20 | Status | Fluxos | Fluxos c/ alerta "
-        "| Alertas ET Open | Alertas motor | Regras de referência (hab./desab./ausentes) |",
+        (
+            "| # | Categoria | 80/20 | Status | Fluxos | Fluxos c/ alerta "
+            "| Alertas ET Open | Alertas motor | Regras de referência (hab./desab./ausentes) |"
+        ),
         "|---:|---|:---:|---|---:|---:|---:|---:|:---:|",
     ]
     for c in linhas:

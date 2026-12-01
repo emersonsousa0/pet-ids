@@ -163,7 +163,7 @@ class Pcap:
             arq.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1))
             for tempo, quadro in self.registros:
                 seg = int(tempo)
-                usec = int(round((tempo - seg) * 1_000_000))
+                usec = round((tempo - seg) * 1_000_000)
                 if usec == 1_000_000:
                     seg, usec = seg + 1, 0
                 arq.write(struct.pack("<IIII", seg, usec, len(quadro), len(quadro)))
@@ -324,8 +324,10 @@ def cenario_web(pcap: Pcap, rng: random.Random) -> None:
         ("/cgi-bin/test-cgi", nikto.format(4)),
         ("/index.php?page=../../../../etc/passwd", nikto.format(5)),
         (
-            "/dvwa/vulnerabilities/sqli/?id=1%27%20UNION%20ALL%20SELECT%20user,password"
-            "%20FROM%20users--%20-&Submit=Submit",
+            (
+                "/dvwa/vulnerabilities/sqli/?id=1%27%20UNION%20ALL%20SELECT%20user,password"
+                "%20FROM%20users--%20-&Submit=Submit"
+            ),
             sqlmap,
         ),
         (
@@ -333,8 +335,10 @@ def cenario_web(pcap: Pcap, rng: random.Random) -> None:
             sqlmap,
         ),
         (
-            "/mutillidae/index.php?page=user-info.php&username=admin%27%20OR%201=1--%20"
-            "&password=x",
+            (
+                "/mutillidae/index.php?page=user-info.php&username=admin%27%20OR%201=1--%20"
+                "&password=x"
+            ),
             sqlmap,
         ),
     ]
