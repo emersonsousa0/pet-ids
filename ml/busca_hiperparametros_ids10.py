@@ -283,6 +283,7 @@ def executar(
     max_train_rows: int | None = 60000,
     n_jobs: int = 2,
     modelos_selecionados: list[str] | None = None,
+    dataset: str = "completo",
 ) -> None:
     X_train_full, y_train_full, _, _ = carregar_splits_ids10(data_dir)
     X_train, y_train = _amostrar_treino(
@@ -297,7 +298,7 @@ def executar(
         modelos_selecionados = ["rf", "xgb", "lgbm", "cb", "if"]
 
     print("=================================================================")
-    print("           BUSCA DE HIPERPARÂMETROS OTIMIZADA (IDS 10)           ")
+    print(f"           BUSCA DE HIPERPARÂMETROS OTIMIZADA (IDS 10 | {dataset.upper()})           ")
     print("=================================================================")
     print(f"Registros totais no treino CSV : {len(X_train_full):,}")
     print(f"Registros utilizados na busca  : {len(X_train):,} ({len(X_train)/len(X_train_full):.1%})")
@@ -328,6 +329,7 @@ def executar(
         payload = {
             "task": "IDS 10",
             "etapa": "Estrategia de Busca de Hiperparametros",
+            "dataset_modo": dataset,
             "random_state": RANDOM_STATE,
             "cv_splits": n_splits,
             "n_iter": n_iter,
@@ -458,15 +460,21 @@ def main() -> None:
         description="Executa busca de hiperparâmetros otimizada com StratifiedKFold para a IDS 10."
     )
     parser.add_argument(
+        "--dataset",
+        choices=["completo", "resumido"],
+        default="completo",
+        help="Dataset alvo da busca (padrão: completo).",
+    )
+    parser.add_argument(
         "--data-dir",
         type=Path,
-        default=ROOT / "data" / "processed" / "ids10",
+        default=None,
         help="Diretório com train_ids10.csv e test_ids10.csv.",
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=ROOT / "docs" / "metrics" / "ids10_tuning_results.json",
+        default=None,
         help="Caminho do JSON com melhores hiperparâmetros.",
     )
     parser.add_argument(
@@ -507,16 +515,23 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    sufixo = "" if args.dataset == "completo" else "_resumido"
+    data_dir = args.data_dir or (ROOT / "data" / "processed" / f"ids10{sufixo}")
+    output_path = args.output or (
+        ROOT / "docs" / "metrics" / "ids-10" / "tuning" / f"ids10{sufixo}_tuning_results.json"
+    )
+
     max_rows = None if args.full or args.max_train_rows == 0 else args.max_train_rows
 
     executar(
-        data_dir=args.data_dir,
-        output_path=args.output,
+        data_dir=data_dir,
+        output_path=output_path,
         n_iter=args.n_iter,
         n_splits=args.n_splits,
         max_train_rows=max_rows,
         n_jobs=args.n_jobs,
         modelos_selecionados=args.models,
+        dataset=args.dataset,
     )
 
 

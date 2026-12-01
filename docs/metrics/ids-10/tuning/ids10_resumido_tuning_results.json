@@ -1,27 +1,28 @@
 {
   "task": "IDS 10",
   "etapa": "Estrategia de Busca de Hiperparametros",
+  "dataset_modo": "resumido",
   "random_state": 42,
   "cv_splits": 5,
   "n_iter": 8,
   "n_jobs": 2,
   "scoring": "average_precision",
-  "registros_treino_total": 294413,
-  "registros_treino_usados_na_busca": 60000,
-  "scale_pos_weight": 0.0929,
+  "registros_treino_total": 44660,
+  "registros_treino_usados_na_busca": 44660,
+  "scale_pos_weight": 0.8895,
   "modelos": {
     "random_forest": {
-      "best_cv_pr_auc": 0.9967896842320215,
+      "best_cv_pr_auc": 0.9724754948533312,
       "best_params": {
         "n_estimators": 200,
         "min_samples_split": 5,
         "max_features": "log2",
         "max_depth": 10
       },
-      "tuning_seconds": 68.09
+      "tuning_seconds": 71.43
     },
     "xgboost": {
-      "best_cv_pr_auc": 0.9968111867209373,
+      "best_cv_pr_auc": 0.9723885584835381,
       "best_params": {
         "subsample": 1.0,
         "n_estimators": 200,
@@ -29,35 +30,35 @@
         "learning_rate": 0.03,
         "colsample_bytree": 0.8
       },
-      "tuning_seconds": 18.89
+      "tuning_seconds": 17.53
     },
     "lightgbm": {
-      "best_cv_pr_auc": 0.99676428611879,
+      "best_cv_pr_auc": 0.9723573021522014,
       "best_params": {
         "subsample_for_bin": 50000,
         "num_leaves": 31,
         "n_estimators": 200,
         "learning_rate": 0.03
       },
-      "tuning_seconds": 39.83
+      "tuning_seconds": 29.99
     },
     "catboost": {
-      "best_cv_pr_auc": 0.9968113146633109,
+      "best_cv_pr_auc": 0.9723668055407442,
       "best_params": {
         "iterations": 200,
         "depth": 8,
-        "learning_rate": 0.03
+        "learning_rate": 0.1
       },
-      "tuning_seconds": 396.41
+      "tuning_seconds": 293.77
     },
     "isolation_forest": {
-      "best_cv_pr_auc": 0.9740186993684938,
+      "best_cv_pr_auc": 0.9208770170174846,
       "best_params": {
-        "n_estimators": 300,
+        "n_estimators": 200,
         "max_samples": 512,
-        "contamination": 0.05
+        "contamination": "auto"
       },
-      "tuning_seconds": 49.4
+      "tuning_seconds": 56.65
     }
   }
 }

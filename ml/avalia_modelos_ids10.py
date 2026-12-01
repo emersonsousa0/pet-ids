@@ -118,6 +118,8 @@ def _gerar_graficos(
     curvas_pr: dict[str, tuple[np.ndarray, np.ndarray, float]],
     matrizes: dict[str, np.ndarray],
     output_dir: Path,
+    prefixo: str = "ids10",
+    rotulo_dataset: str = "Dataset Completo",
 ) -> tuple[Path, Path]:
     """Gera gráfico comparativo de curvas Precision-Recall e painel de matrizes de confusão."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -127,7 +129,7 @@ def _gerar_graficos(
     for nome, (prec, rec, auc_val) in curvas_pr.items():
         ax.plot(rec, prec, linewidth=2.0, label=f"{nome} (PR-AUC={auc_val:.4f})")
 
-    ax.set_title("Curvas Precision-Recall no Conjunto de Teste (IDS 10)", fontweight="bold")
+    ax.set_title(f"Curvas Precision-Recall no Conjunto de Teste (IDS 10 - {rotulo_dataset})", fontweight="bold")
     ax.set_xlabel("Recall (Sensibilidade)")
     ax.set_ylabel("Precisão (Precision)")
     ax.set_xlim(0.0, 1.02)
@@ -136,7 +138,7 @@ def _gerar_graficos(
     ax.legend(loc="lower left")
     plt.tight_layout()
 
-    pr_path = output_dir / "ids10_precision_recall_curves.png"
+    pr_path = output_dir / f"{prefixo}_precision_recall_curves.png"
     plt.savefig(pr_path, dpi=150)
     plt.close(fig)
 
@@ -160,10 +162,10 @@ def _gerar_graficos(
     for idx in range(n_modelos, len(axes_arr)):
         axes_arr[idx].axis("off")
 
-    plt.suptitle("Matrizes de Confusão no Conjunto de Teste (IDS 10)", fontweight="bold")
+    plt.suptitle(f"Matrizes de Confusão no Conjunto de Teste (IDS 10 - {rotulo_dataset})", fontweight="bold")
     plt.tight_layout()
 
-    cm_path = output_dir / "ids10_confusion_matrices.png"
+    cm_path = output_dir / f"{prefixo}_confusion_matrices.png"
     plt.savefig(cm_path, dpi=150)
     plt.close(fig)
 
@@ -176,6 +178,7 @@ def executar(
     output_dir: Path,
     max_train_rows: int | None = 60000,
     n_jobs: int = 2,
+    dataset: str = "completo"
 ) -> None:
     X_train_full, y_train_full, X_test, y_test = carregar_splits_ids10(data_dir)
     X_train, y_train = _amostrar_treino_final(X_train_full, y_train_full, max_train_rows)
@@ -369,9 +372,13 @@ def executar(
     print("=== TABELA COMPARATIVA NO CONJUNTO DE TESTE (IDS 10) ===")
     print(df_tabela.to_string(index=False))
 
+    sufixo = "" if dataset == "completo" else "_resumido"
+    prefixo = f"ids10{sufixo}"
+    rotulo_dataset = "Dataset Completo" if dataset == "completo" else "Dataset Resumido"
+
     output_dir.mkdir(parents=True, exist_ok=True)
-    csv_path = output_dir / "ids10_avaliacao_teste.csv"
-    json_path = output_dir / "ids10_avaliacao_teste.json"
+    csv_path = output_dir / f"{prefixo}_avaliacao_teste.csv"
+    json_path = output_dir / f"{prefixo}_avaliacao_teste.json"
 
     df_tabela.to_csv(csv_path, index=False)
     json_path.write_text(
@@ -379,6 +386,7 @@ def executar(
             {
                 "task": "IDS 10",
                 "etapa": "Avaliacao Padronizada no Mesmo Conjunto de Teste",
+                "dataset_modo": dataset,
                 "registros_treino_usados": len(X_train),
                 "registros_teste": len(X_test),
                 "resultados": resultados_detalhados,
@@ -390,7 +398,7 @@ def executar(
         encoding="utf-8",
     )
 
-    pr_path, cm_path = _gerar_graficos(curvas_pr, matrizes, output_dir)
+    pr_path, cm_path = _gerar_graficos(curvas_pr, matrizes, output_dir, prefixo=prefixo, rotulo_dataset=rotulo_dataset)
 
     print("\nArtefatos gerados:")
     print(f"  Tabela CSV     : {csv_path}")
@@ -404,21 +412,27 @@ def main() -> None:
         description="Avalia os 5 modelos da IDS 10 no mesmo conjunto de teste."
     )
     parser.add_argument(
+        "--dataset",
+        choices=["completo", "resumido"],
+        default="completo",
+        help="Dataset alvo da avaliação (padrão: completo).",
+    )
+    parser.add_argument(
         "--data-dir",
         type=Path,
-        default=ROOT / "data" / "processed" / "ids10",
+        default=None,
         help="Diretório com train_ids10.csv e test_ids10.csv.",
     )
     parser.add_argument(
         "--tuning-file",
         type=Path,
-        default=ROOT / "docs" / "metrics" / "ids10_tuning_results.json",
-        help="JSON com os melhores hiperparâmetros da Etapa 3.",
+        default=None,
+        help="JSON com os melhores hiperparâmetros.",
     )
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=ROOT / "docs" / "metrics",
+        default=ROOT / "docs" / "metrics"/ "ids-10" / "avaliacao",
         help="Diretório para salvar tabela, JSON e gráficos de avaliação.",
     )
     parser.add_argument(
@@ -440,13 +454,20 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    sufixo = "" if args.dataset == "completo" else "_resumido"
+    data_dir = args.data_dir or (ROOT / "data" / "processed" / f"ids10{sufixo}")
+    tuning_path = args.tuning_file or (
+        ROOT / "docs" / "metrics" / "ids-10" / "tuning" / f"ids10{sufixo}_tuning_results.json"
+    )
+
     max_rows = None if args.full or args.max_train_rows == 0 else args.max_train_rows
     executar(
-        data_dir=args.data_dir,
-        tuning_path=args.tuning_file,
+        data_dir=data_dir,
+        tuning_path=tuning_path,
         output_dir=args.output_dir,
         max_train_rows=max_rows,
         n_jobs=args.n_jobs,
+        dataset=args.dataset
     )
 
 

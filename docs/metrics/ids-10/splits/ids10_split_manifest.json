@@ -1,0 +1,53 @@
+{
+  "task": "IDS 10",
+  "etapa": "Escopo e Preparacao do Conjunto de Dados",
+  "dataset_origem": "Dataset_resumido.csv",
+  "total_registros_lidos": 55826,
+  "formulacao": "binaria (0=benigno, 1=ataque)",
+  "random_state": 42,
+  "test_size": 0.2,
+  "features_numericas": [
+    "dur",
+    "sbytes",
+    "dbytes",
+    "Sload",
+    "Dload",
+    "Spkts",
+    "Dpkts",
+    "smeansz",
+    "dmeansz"
+  ],
+  "features_categoricas": [
+    "proto",
+    "state"
+  ],
+  "colunas_removidas_ou_excluidas": [
+    "srcip",
+    "sport",
+    "dstip",
+    "dsport",
+    "Stime",
+    "Ltime",
+    "is_sm_ips_ports",
+    "trans_depth",
+    "res_bdy_len",
+    "synack",
+    "ackdat",
+    "ct_state_ttl",
+    "service"
+  ],
+  "treino": {
+    "registros": 44660,
+    "distribuicao_label": {
+      "0": 21024,
+      "1": 23636
+    }
+  },
+  "teste": {
+    "registros": 11166,
+    "distribuicao_label": {
+      "0": 5256,
+      "1": 5910
+    }
+  }
+}

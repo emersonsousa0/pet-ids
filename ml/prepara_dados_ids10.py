@@ -13,6 +13,11 @@ TARGET = "Label"
 RANDOM_STATE = 42
 TEST_SIZE = 0.20
 
+DATASET_FILENAMES = {
+    "completo": "Dataset_completo.csv",
+    "resumido": "Dataset_resumido.csv",
+}
+
 # Identificadores e timestamps removidos para evitar overfitting ao cenário/rede
 COLUNAS_IDENTIFICADORAS = [
     "id",
@@ -58,14 +63,15 @@ CATEGORICAL_FEATURES_INICIAIS = [
 ]
 
 
-def resolver_entrada(caminho_informado: Path | None) -> Path:
+def resolver_entrada(caminho_informado: Path | None, dataset: str) -> Path:
     """Localiza Dataset_completo.csv seguindo as convenções do repositório."""
     if caminho_informado is not None:
         return caminho_informado
 
+    nome_arquivo = DATASET_FILENAMES[dataset]
     candidatos = [
-        ROOT / "data" / "Dataset_completo.csv",
-        ROOT / "Dataset_completo.csv",
+        ROOT / "data" / nome_arquivo,
+        ROOT / nome_arquivo,
     ]
     for candidato in candidatos:
         if candidato.exists():
@@ -75,6 +81,8 @@ def resolver_entrada(caminho_informado: Path | None) -> Path:
 
 def normalizar_proto_basico(valor: object) -> str:
     """Padroniza códigos numéricos e nomes textuais básicos de protocolo."""
+    if pd.isna(valor):
+        return "UNKNOWN"
     texto = str(valor).strip().upper()
     mapa = {
         "6": "TCP",
@@ -92,14 +100,19 @@ def normalizar_proto_basico(valor: object) -> str:
         "0": "UNKNOWN",
         "0.0": "UNKNOWN",
         "": "UNKNOWN",
+        "58": "IPV6-ICMP",
+        "58.0": "IPV6-ICMP",
+        "IPV6-ICMP": "IPV6-ICMP",
+        "NAN": "UNKNOWN",
+        "NONE": "UNKNOWN",
     }
     return mapa.get(texto, texto)
 
 
-def executar(input_path: Path | None, output_dir: Path, manifest_path: Path) -> None:
-    caminho_csv = resolver_entrada(input_path)
+def executar(input_path: Path | None, output_dir: Path, manifest_path: Path, dataset: str = "completo") -> None:
+    caminho_csv = resolver_entrada(input_path, dataset)
     if not caminho_csv.exists():
-        raise FileNotFoundError(f"Dataset completo não encontrado: {caminho_csv}")
+        raise FileNotFoundError(f"Dataset {dataset} não encontrado: {caminho_csv}")
 
     df = pd.read_csv(caminho_csv, low_memory=False)
     df.columns = df.columns.str.strip()
@@ -123,7 +136,7 @@ def executar(input_path: Path | None, output_dir: Path, manifest_path: Path) -> 
 
     df_trabalho["proto"] = df_trabalho["proto"].apply(normalizar_proto_basico)
     df_trabalho["state"] = df_trabalho["state"].fillna("").astype(str).str.strip()
-    df_trabalho.loc[df_trabalho["state"] == "", "state"] = "UNKNOWN"
+    df_trabalho.loc[df_trabalho["state"].isin(["", "nan", "NaN", "None"]), "state"] = "UNKNOWN"
 
     X = df_trabalho[features_selecionadas]
     y = df_trabalho[TARGET]
@@ -180,7 +193,7 @@ def executar(input_path: Path | None, output_dir: Path, manifest_path: Path) -> 
         encoding="utf-8",
     )
 
-    print("=== ETAPA 1 CONCLUÍDA (IDS 10) ===")
+    print("=== ETAPA 1 CONCLUÍDA (IDS 10 | dataset={dataset}) ===")
     print(f"Total de registros : {len(df)}")
     print(f"Treino ({1 - TEST_SIZE:.0%})     : {len(train_df)} -> {treino_path}")
     print(f"Teste  ({TEST_SIZE:.0%})     : {len(test_df)} -> {teste_path}")
@@ -192,25 +205,38 @@ def main() -> None:
         description="Prepara o split estratificado do dataset completo para a tarefa IDS 10."
     )
     parser.add_argument(
+        "--dataset",
+        choices=["completo", "resumido"],
+        default="completo",
+        help="Dataset de origem a ser preparado (padrão: completo).",
+    )
+    parser.add_argument(
         "--input",
         type=Path,
         default=None,
-        help="Caminho para Dataset_completo.csv (padrão: data/ ou raiz do repo).",
+        help="Caminho para o CSV de entrada (padrão: data/ ou raiz do repo).",
     )
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=ROOT / "data" / "processed" / "ids10",
-        help="Diretório de saída dos splits (padrão: data/processed/ids10).",
+        default=None,
+        help="Diretório de saída dos splits (padrão: data/processed/ids10 ou ids10_resumido).",
     )
     parser.add_argument(
         "--manifest",
         type=Path,
-        default=ROOT / "docs" / "metrics" / "ids10_split_manifest.json",
+        default=None,
         help="Caminho do arquivo JSON de auditoria do split.",
     )
     args = parser.parse_args()
-    executar(args.input, args.output_dir, args.manifest)
+
+    sufixo = "" if args.dataset == "completo" else "_resumido"
+    output_dir = args.output_dir or (ROOT / "data" / "processed" / f"ids10{sufixo}")
+    manifest_path = args.manifest or (
+        ROOT / "docs" / "metrics" / "ids-10" / "splits" / f"ids10{sufixo}_split_manifest.json"
+    )
+    
+    executar(args.input, output_dir, manifest_path, dataset=args.dataset)
 
 
 if __name__ == "__main__":

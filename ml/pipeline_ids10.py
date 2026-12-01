@@ -348,13 +348,23 @@ def main() -> None:
         description="Valida os pipelines de pré-processamento livres de vazamento da IDS 10."
     )
     parser.add_argument(
+        "--dataset",
+        choices=["completo", "resumido"],
+        default="completo",
+        help="Dataset cujos splits serão validados (padrão: completo).",
+    )
+    parser.add_argument(
         "--data-dir",
         type=Path,
-        default=ROOT / "data" / "processed" / "ids10",
+        default=None,
         help="Diretório contendo train_ids10.csv e test_ids10.csv.",
     )
     args = parser.parse_args()
-    validar_pipelines_sem_vazamento(args.data_dir)
+
+    sufixo = "" if args.dataset == "completo" else "_resumido"
+    data_dir = args.data_dir or (ROOT / "data" / "processed" / f"ids10{sufixo}")
+
+    validar_pipelines_sem_vazamento(data_dir)
 
 
 if __name__ == "__main__":

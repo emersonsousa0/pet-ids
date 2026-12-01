@@ -19,7 +19,7 @@
 > **Critério Formal:**
 > *Dado o mesmo conjunto de teste, quando os modelos são avaliados, então há tabela com Recall, Precisão, F1, PR-AUC e taxa de falsos positivos, e o modelo candidato é justificado.*
 
-Para atender plenamente a todos os requisitos e às melhores práticas de Machine Learning para detecção de intrusão em redes (NIDS), o desenvolvimento foi estruturado em 5 etapas:
+Para atender plenamente a todos os requisitos e às melhores práticas de Machine Learning para detecção de intrusão em redes (NIDS), o desenvolvimento foi estruturado em 5 etapas (com extensão comparativa no dataset resumido na Seção 7):
 - **Etapa 1:** Definição do Escopo, Higiene de Features e Divisão Estratificada.
 - **Etapa 2:** Pipeline de Pré-processamento Livre de Vazamento (*Zero Data Leakage*).
 - **Etapa 3:** Estratégia de Busca de Hiperparâmetros (*Hyperparameter Tuning* com validação cruzada).
@@ -62,8 +62,8 @@ Para evitar que os modelos aprendessem atalhos e colapsassem quando implantados 
      - `smeansz`: Tamanho médio dos pacotes originados (`sbytes / Spkts`).
      - `dmeansz`: Tamanho médio dos pacotes de retorno (`dbytes / Dpkts`).
    - **Categóricas (2 features normalizadas):**
-     - `proto`: Protocolo de transporte/rede normalizado (`TCP`, `UDP`, `ICMP`, `IGMP`, `UNKNOWN`).
-     - `state`: Estado da máquina de conexão/fluxo (ex.: `FIN`, `CON`, `INT`, `REQ`, `RST`, `UNKNOWN`).
+     - `proto`: Protocolo de transporte/rede normalizado (`TCP`, `UDP`, `ICMP`, `IGMP`, `IPV6-ICMP`, `UNKNOWN`).
+     - `state`: Estado da máquina de conexão/fluxo (ex.: `FIN`, `CON`, `INT`, `REQ`, `RST`, `new`, `closed`, `established`, `UNKNOWN`).
 
 ### 2.3 Divisão Estratificada (Train / Test Split) e Regra de Isolamento
 
@@ -110,7 +110,7 @@ Para eliminar qualquer vazamento:
 - **Por que não usar SMOTE:** O SMOTE interpola vetores sintéticos contínuos no espaço euclidiano, o que em NIDS pode gerar combinações inválidas no protocolo TCP/IP (ex.: flags inconsistentes com volumes de pacotes) e, se executado antes do particionamento, causa vazamento severo de amostras sintéticas.
 - **Solução Adotada (Balanceamento Nativo nos Estimadores):**
   - **Random Forest:** `class_weight="balanced"` — ajusta o peso das impurezas inversamente à frequência das classes.
-  - **XGBoost & LightGBM:** `scale_pos_weight = N_neg / N_pos` calculado dinamicamente no treino ($25.026 / 269.387 \approx 0,0929$), penalizando adequadamente os erros na classe majoritária/minoritária.
+  - **XGBoost & LightGBM:** `scale_pos_weight = N_neg / N_pos` calculado dinamicamente no treino ($25.026 / 269.387 \approx 0,0929$ no completo), penalizando adequadamente os erros na classe majoritária/minoritária.
   - **CatBoost:** `auto_class_weights="Balanced"`.
 
 ### 3.4 Protocolo Semi-Supervisionado para o Isolation Forest (*Novelty Detection*)
@@ -128,9 +128,9 @@ Para eliminar qualquer vazamento:
 
 ### 4.1 Metodologia de Sintonia Fina
 
-- **Validação Cruzada:** `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)` — garante que cada fold contenha exatamente 8,50% de benignos e 91,50% de ataques.
+- **Validação Cruzada:** `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)` — garante que cada fold preserve a proporção das classes do recorte de treino.
 - **Métrica Alvo de Otimização:** **PR-AUC (`average_precision`)** — em problemas de NIDS desbalanceados, a ROC-AUC pode ser enganosamente alta devido à dominância de uma das classes. A curva Precision-Recall concentra-se estritamente no compromisso entre Recall (detectar ataques) e Precisão (evitar alertas falsos).
-- **Estratégia de Busca:** `RandomizedSearchCV` com $N=8$ iterações por modelo e amostragem estratificada controlada (60.000 amostras) para viabilizar a execução de 5 modelos em 5 folds sem gargalo térmico ou de memória.
+- **Estratégia de Busca:** `RandomizedSearchCV` com $N=8$ iterações por modelo e amostragem estratificada controlada (60.000 amostras no dataset completo) para viabilizar a execução de 5 modelos em 5 folds sem gargalo térmico ou de memória.
 
 ### 4.2 Espaços de Busca e Melhores Hiperparâmetros Encontrados
 
@@ -239,3 +239,41 @@ Considerando a matriz de decisão multidimensional:
    - Permanece formalmente registrado como o melhor estimador quando o critério de seleção for puramente a maximização de taxa de detecção (maior Recall = 98,09% e maior F1-Score = 0,9870), com treinamento ultrarrápido (0,89 s), sendo a principal opção caso a inferência ocorra em lotes assíncronos em um serviço dedicado de backend.
 
 ---
+
+## 7. Extensão Comparativa no Dataset Resumido (`--dataset resumido`)
+
+Para validar se um recorte menor e mais balanceado altera o comportamento dos modelos ou justifica trocar o candidato da IDS 10, todo o fluxo (`prepara_dados_ids10.py`, `pipeline_ids10.py`, `busca_hiperparametros_ids10.py` e `avalia_modelos_ids10.py`) foi executado em 100% do `Dataset_resumido.csv` (55.826 registros: 44.660 de treino e 11.166 de teste, com 52,93% de ataques e 47,07% de benignos, `scale_pos_weight = 0,8895`).
+
+### 7.1 Resultados da Busca de Hiperparâmetros (`ids10_resumido_tuning_results.json`)
+
+| Algoritmo | Melhores Hiperparâmetros Selecionados | PR-AUC CV ($k=5$) | Tempo Tuning (s) |
+| :--- | :--- | :---: | :---: |
+| **Random Forest** | `n_estimators=200`, `max_depth=10`, `min_samples_split=5`, `max_features='log2'` | **0,9725** | 71,40 s |
+| **XGBoost** | `n_estimators=200`, `max_depth=8`, `learning_rate=0.03`, `subsample=1.0`, `colsample_bytree=0.8` | **0,9724** | 17,50 s |
+| **LightGBM** | `n_estimators=200`, `num_leaves=31`, `learning_rate=0.03`, `subsample_for_bin=500000` | **0,9724** | 30,00 s |
+| **CatBoost** | `iterations=200`, `depth=8`, `learning_rate=0.10` | **0,9724** | 293,80 s |
+| **Isolation Forest** | `n_estimators=200`, `max_samples=512`, `contamination='auto'` | **0,9209** | 56,60 s |
+
+### 7.2 Avaliação no Conjunto de Teste Resumido ($N = 11.166$)
+
+| Modelo | Recall | Precisão | F1-Score | PR-AUC | FPR (%) | Tempo Inferência (s) | Latência (ms/fluxo) | Tempo Treino (s) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Random Forest** | 0,9321 | **0,9887** | **0,9596** | **0,9722** | **1,1986%** | 0,2082 s | 0,018642 ms | 2,72 s |
+| **XGBoost** | 0,9323 | 0,9885 | **0,9596** | 0,9721 | 1,2177% | 0,0699 s | 0,006256 ms | 0,70 s |
+| **LightGBM** | **0,9325** | 0,9880 | 0,9594 | 0,9720 | 1,2747% | 0,1291 s | 0,011566 ms | **0,69 s** |
+| **CatBoost** | 0,9323 | 0,9883 | 0,9595 | 0,9721 | 1,2367% | **0,0278 s** | **0,002486 ms** | 6,42 s |
+| **Isolation Forest** | 0,9274 | 0,9633 | 0,9450 | 0,9257 | 3,9764% | 0,2894 s | 0,025914 ms | 0,98 s |
+
+- **Artefatos Gerados:**
+  - Manifesto e splits: `docs/metrics/ids-10/splits/ids10_resumido_split_manifest.json` e `data/processed/ids10_resumido/`
+  - Hiperparâmetros: `docs/metrics/ids-10/tuning/ids10_resumido_tuning_results.json`
+  - Avaliação e gráficos: `docs/metrics/ids-10/avaliacao/ids10_resumido_avaliacao_teste.csv`, `docs/metrics/ids-10/avaliacao/ids10_resumido_avaliacao_teste.json`, `docs/metrics/ids-10/avaliacao/ids10_resumido_precision_recall_curves.png` e `docs/metrics/ids-10/avaliacao/ids10_resumido_confusion_matrices.png`
+
+### 7.3 Impacto na Decisão do Modelo: Justifica Mudar?
+
+**Não justifica trocar o modelo candidato.** Os quatro modelos supervisionados permanecem praticamente empatados em desempenho estatístico no teste resumido (F1 entre 0,9594 e 0,9596, Recall entre 0,9321 e 0,9325, Precisão entre 0,9880 e 0,9887 e PR-AUC entre 0,9720 e 0,9722), mantendo a mesma leitura arquitetural da Seção 6:
+
+- **CatBoost segue como principal candidato para inferência em tempo real / baixa latência:** mesmo no lote menor de 11.166 fluxos, o CatBoost foi o mais rápido na inferência (0,0278 s / 0,002486 ms/fluxo, cerca de 2,5x mais rápido que o XGBoost e 4,6x mais rápido que o LightGBM), mantendo FPR baixo (1,2367%) e alto F1 (0,9595).
+- **Queda expressiva do FPR nos supervisionados reforça a leitura sobre desbalanceamento:** com ~47,1% de registros benignos no dataset resumido (contra 8,5% no completo), o FPR dos supervisionados cai de ~7,26%–7,43% para 1,20%–1,27%, mostrando que o FPR mais alto no dataset completo era fortemente amplificado pela raridade da classe benigna naquele recorte.
+- **Ganho do Isolation Forest no recorte balanceado:** no dataset resumido, o Isolation Forest passa de F1 0,2127 (Recall 0,1195) para F1 0,9450 (Recall 0,9274, Precisão 0,9633, FPR 3,9764%), mas ainda fica atrás dos supervisionados em F1 e PR-AUC (0,9257) e apresenta a maior latência de inferência (0,025914 ms/fluxo), confirmando seu papel como complemento e não substituto principal.
+- **LightGBM permanece como alternativa de alto throughput de treino / foco em Recall:** lidera discretamente o Recall no teste resumido (0,9325) com treino rápido (0,69 s), sendo a opção natural caso a prioridade seja maximizar Recall em pipelines em lote.
