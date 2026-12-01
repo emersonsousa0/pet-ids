@@ -1,0 +1,51 @@
+{
+  "task": "IDS 14",
+  "gerado_em": "2026-12-01T19:22:30+00:00",
+  "suricata": {
+    "versao": "8.0.3 RELEASE",
+    "features": "NFQ PCAP_SET_BUFF AF_PACKET HAVE_PACKET_FANOUT LIBCAP_NG LIBNET1.1 HAVE_HTP_URI_NORMALIZE_HOOK PCRE_JIT HAVE_NSS HTTP2_DECOMPRESSION HAVE_LUA HAVE_JA3 HAVE_JA4 HAVE_LIBJANSSON TLS TLS_C11 MAGIC RUST POPCNT64",
+    "imagem_docker": "jasonish/suricata:8.0.3@sha256:3f7b2f06e4667e4149deb34c52f278213a4a9b74bf926939aa5cbfc6c595dca0"
+  },
+  "configuracao": {
+    "arquivo": "/etc/suricata/suricata.yaml",
+    "sha256": "4a08902165a589726641992187f468889988966d9e8656a6dcbde790db713b5d",
+    "opcoes_linha_de_comando": "-k none --runmode single --set outputs.1.eve-log.community-id=true"
+  },
+  "regras": {
+    "arquivo": "/var/lib/suricata/rules/suricata.rules",
+    "sha256": "8b509a871e11d85f3e898b8161ea8b5a9317c135c1f666e86e0c6e7dd454cbc8",
+    "lock": {
+      "fonte": "ET Open",
+      "url": "file:///saida/regras/emerging.rules-11345.tar.gz",
+      "et_open_versao": "11345",
+      "regra_mais_recente_updated_at": "2026_11_30",
+      "tarball_sha256": "8722acd9d993c586f302258ab0b4a75980b689abfdf59c7532a7aa81f3f88e0f",
+      "suricata_rules_sha256": "8b509a871e11d85f3e898b8161ea8b5a9317c135c1f666e86e0c6e7dd454cbc8",
+      "regras_total": 69573,
+      "regras_habilitadas": 53598,
+      "instalado_em": "2026-12-01T19:21:23Z",
+      "suricata_update": "suricata-update version 1.3.7"
+    }
+  },
+  "pcap": {
+    "arquivo": "sintetico_pareto.pcap",
+    "bytes": 1233052,
+    "sha256": "48d3df68accb0f066d800c7ff438d86f0c105973ef25d2b6897f3c94ad8d5edd"
+  },
+  "eve": {
+    "eventos_por_tipo": {
+      "alert": 1,
+      "dns": 1,
+      "fileinfo": 11,
+      "flow": 4520,
+      "ftp": 120,
+      "http": 11,
+      "snmp": 1,
+      "stats": 1
+    },
+    "regras_carregadas": 53598,
+    "regras_com_falha": 0,
+    "regras_ignoradas": 0,
+    "pacotes_decodificados": 11627
+  }
+}

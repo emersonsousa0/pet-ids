@@ -184,6 +184,18 @@ Os valores padrão (usuário, senha e portas) ficam no `docker-compose.yml`. Par
 
 O hook de pre-commit executa o Ruff dentro de um container e exige o Docker em execução. Para corrigir problemas apontados: `docker compose run --rm tools check --fix .` e `docker compose run --rm tools format .`.
 
+### Suricata com regras ET Open (IDS 14)
+
+O Suricata 8.0.3 roda em contêiner sob demanda (perfil `suricata`, fora do `make up`), lê um PCAP de `data/pcap/` e grava `eve.json`, alertas e o relatório de cobertura do ranking 80/20 em `data/suricata/<nome-do-pcap>/`.
+
+```bash
+make suricata-regras                        # instala o ET Open e grava a versão usada
+make suricata-pcap PCAP=meu_arquivo.pcap    # processa data/pcap/meu_arquivo.pcap
+make suricata-demo                          # gera um PCAP sintético e processa
+```
+
+Detalhes e comandos para PowerShell em `services/suricata/README.md`. Resultado da primeira execução em `docs/experimentos/ids-14-suricata-cobertura.md`.
+
 ## Contribuição
 
 As alterações devem ser realizadas em branches separadas e submetidas por Pull Requests, seguindo as regras de revisão e aprovação configuradas no repositório.

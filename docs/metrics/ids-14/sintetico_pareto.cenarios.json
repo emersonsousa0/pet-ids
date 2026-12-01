@@ -1,0 +1,51 @@
+[
+  {
+    "categoria": "ICMP Flood / Ping Sweep (ICMP)",
+    "cenario": "nmap -sn em /24 + ping flood + ICMP grande",
+    "pacotes": 3457,
+    "inicio_epoch": 1755705600.0,
+    "fim_epoch": 1755705603.327468
+  },
+  {
+    "categoria": "TCP Porta 53 (DNS / Flood)",
+    "cenario": "SYN flood na porta 53 (hping3)",
+    "pacotes": 5000,
+    "inicio_epoch": 1755705608.327468,
+    "fim_epoch": 1755705609.327157
+  },
+  {
+    "categoria": "TCP Varredura / Port Scan (Port Scan)",
+    "cenario": "nmap -sS em 1-1024",
+    "pacotes": 2051,
+    "inicio_epoch": 1755705614.327157,
+    "fim_epoch": 1755705614.83942
+  },
+  {
+    "categoria": "Web / HTTP (Portas 80/8180/8009)",
+    "cenario": "nikto, sqlmap e Tomcat manager",
+    "pacotes": 110,
+    "inicio_epoch": 1755705619.83942,
+    "fim_epoch": 1755705620.458722
+  },
+  {
+    "categoria": "FTP / Brute Force (Porta 21)",
+    "cenario": "hydra: 30 logins invalidos",
+    "pacotes": 600,
+    "inicio_epoch": 1755705625.458722,
+    "fim_epoch": 1755705628.977744
+  },
+  {
+    "categoria": "Tráfego UDP (Portas Diversas)",
+    "cenario": "nmap -sU com sondas",
+    "pacotes": 404,
+    "inicio_epoch": 1755705633.977744,
+    "fim_epoch": 1755705634.17973
+  },
+  {
+    "categoria": "Outros Protocolos (IPv6-ICMP/IGMP)",
+    "cenario": "IGMPv2 membership report",
+    "pacotes": 5,
+    "inicio_epoch": 1755705639.17973,
+    "fim_epoch": 1755705644.17973
+  }
+]

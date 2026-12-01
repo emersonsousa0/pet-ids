@@ -1,0 +1,329 @@
+{
+  "eve": "/saida/sintetico_pareto-laboratorio/eve.json",
+  "perfil_rede": "laboratorio",
+  "eventos_por_tipo": {
+    "alert": 1517,
+    "dns": 1,
+    "fileinfo": 11,
+    "flow": 4520,
+    "ftp": 120,
+    "http": 11,
+    "snmp": 1,
+    "stats": 2
+  },
+  "alertas_total": 1517,
+  "fluxos_total": 4520,
+  "regras_habilitadas": 53598,
+  "categorias": [
+    {
+      "ranking": 1,
+      "categoria": "ICMP Flood / Ping Sweep (ICMP)",
+      "prioritaria_80_20": true,
+      "status": "COBERTA",
+      "fluxos_no_eve": 254,
+      "fluxos_com_alerta": 1,
+      "alertas_et_open": 1500,
+      "alertas_motor": 0,
+      "alertas_total": 1500,
+      "assinaturas": [
+        {
+          "signature_id": 2100366,
+          "signature": "GPL ICMP PING *NIX",
+          "category": "Misc activity",
+          "origem": "et_open",
+          "alertas": 1500
+        }
+      ],
+      "regras_referencia": [
+        {
+          "signature_id": 2100366,
+          "signature": "GPL ICMP PING *NIX",
+          "estado": "habilitada"
+        },
+        {
+          "signature_id": 2100384,
+          "signature": "GPL ICMP PING",
+          "estado": "desabilitada"
+        },
+        {
+          "signature_id": 2100469,
+          "signature": "GPL SCAN PING NMAP",
+          "estado": "desabilitada"
+        }
+      ]
+    },
+    {
+      "ranking": 2,
+      "categoria": "TCP Porta 53 (DNS / Flood)",
+      "prioritaria_80_20": true,
+      "status": "NAO_COBERTA",
+      "fluxos_no_eve": 3000,
+      "fluxos_com_alerta": 0,
+      "alertas_et_open": 0,
+      "alertas_motor": 0,
+      "alertas_total": 0,
+      "assinaturas": [],
+      "regras_referencia": [
+        {
+          "signature_id": 2100255,
+          "signature": "GPL DNS zone transfer TCP",
+          "estado": "desabilitada"
+        },
+        {
+          "signature_id": 2019404,
+          "signature": "ET DOS Potential Tsunami SYN Flood Denial Of Service Attempt",
+          "estado": "desabilitada"
+        }
+      ]
+    },
+    {
+      "ranking": 3,
+      "categoria": "TCP Varredura / Port Scan (Port Scan)",
+      "prioritaria_80_20": true,
+      "status": "NAO_COBERTA",
+      "fluxos_no_eve": 1021,
+      "fluxos_com_alerta": 0,
+      "alertas_et_open": 0,
+      "alertas_motor": 0,
+      "alertas_total": 0,
+      "assinaturas": [],
+      "regras_referencia": [
+        {
+          "signature_id": 2009582,
+          "signature": "ET SCAN NMAP -sS window 1024",
+          "estado": "desabilitada"
+        },
+        {
+          "signature_id": 2000537,
+          "signature": "ET SCAN NMAP -sS window 2048",
+          "estado": "desabilitada"
+        },
+        {
+          "signature_id": 2009583,
+          "signature": "ET SCAN NMAP -sS window 3072",
+          "estado": "desabilitada"
+        },
+        {
+          "signature_id": 2009584,
+          "signature": "ET SCAN NMAP -sS window 4096",
+          "estado": "desabilitada"
+        },
+        {
+          "signature_id": 2000545,
+          "signature": "ET SCAN NMAP -f -sV",
+          "estado": "desabilitada"
+        },
+        {
+          "signature_id": 2100628,
+          "signature": "GPL SCAN nmap TCP",
+          "estado": "desabilitada"
+        }
+      ]
+    },
+    {
+      "ranking": 4,
+      "categoria": "Web / HTTP (Portas 80/8180/8009)",
+      "prioritaria_80_20": false,
+      "status": "COBERTA",
+      "fluxos_no_eve": 11,
+      "fluxos_com_alerta": 5,
+      "alertas_et_open": 9,
+      "alertas_motor": 0,
+      "alertas_total": 9,
+      "assinaturas": [
+        {
+          "signature_id": 2008538,
+          "signature": "ET SCAN Sqlmap SQL Injection Scan",
+          "category": "Attempted Information Leak",
+          "origem": "et_open",
+          "alertas": 2
+        },
+        {
+          "signature_id": 2049400,
+          "signature": "ET WEB_SERVER /etc/passwd Detected in URI",
+          "category": "Attempted Information Leak",
+          "origem": "et_open",
+          "alertas": 2
+        },
+        {
+          "signature_id": 2002677,
+          "signature": "ET SCAN Nikto Web App Scan in Progress",
+          "category": "Web Application Attack",
+          "origem": "et_open",
+          "alertas": 1
+        },
+        {
+          "signature_id": 2006380,
+          "signature": "ET INFO Outgoing Basic Auth Base64 HTTP Password detected unencrypted",
+          "category": "Potential Corporate Privacy Violation",
+          "origem": "et_open",
+          "alertas": 1
+        },
+        {
+          "signature_id": 2009217,
+          "signature": "ET SCAN Tomcat admin-admin login credentials",
+          "category": "Attempted Administrator Privilege Gain",
+          "origem": "et_open",
+          "alertas": 1
+        },
+        {
+          "signature_id": 2010963,
+          "signature": "ET WEB_SERVER SELECT USER SQL Injection Attempt in URI",
+          "category": "Web Application Attack",
+          "origem": "et_open",
+          "alertas": 1
+        },
+        {
+          "signature_id": 2025855,
+          "signature": "ET WEB_SPECIFIC_APPS Microhard Systems 3G/4G Cellular Ethernet and Serial Gateway - Default Credentials",
+          "category": "Attempted Information Leak",
+          "origem": "et_open",
+          "alertas": 1
+        }
+      ],
+      "regras_referencia": [
+        {
+          "signature_id": 2002677,
+          "signature": "ET SCAN Nikto Web App Scan in Progress",
+          "estado": "habilitada"
+        },
+        {
+          "signature_id": 2008538,
+          "signature": "ET SCAN Sqlmap SQL Injection Scan",
+          "estado": "habilitada"
+        },
+        {
+          "signature_id": 2010963,
+          "signature": "ET WEB_SERVER SELECT USER SQL Injection Attempt in URI",
+          "estado": "habilitada"
+        },
+        {
+          "signature_id": 2049400,
+          "signature": "ET WEB_SERVER /etc/passwd Detected in URI",
+          "estado": "habilitada"
+        },
+        {
+          "signature_id": 2009217,
+          "signature": "ET SCAN Tomcat admin-admin login credentials",
+          "estado": "habilitada"
+        }
+      ]
+    },
+    {
+      "ranking": 5,
+      "categoria": "FTP / Brute Force (Porta 21)",
+      "prioritaria_80_20": false,
+      "status": "COBERTA",
+      "fluxos_no_eve": 30,
+      "fluxos_com_alerta": 6,
+      "alertas_et_open": 6,
+      "alertas_motor": 0,
+      "alertas_total": 6,
+      "assinaturas": [
+        {
+          "signature_id": 2002383,
+          "signature": "ET SCAN Potential FTP Brute-Force attempt response",
+          "category": "Unsuccessful User Privilege Gain",
+          "origem": "et_open",
+          "alertas": 6
+        }
+      ],
+      "regras_referencia": [
+        {
+          "signature_id": 2002383,
+          "signature": "ET SCAN Potential FTP Brute-Force attempt response",
+          "estado": "habilitada"
+        },
+        {
+          "signature_id": 2013188,
+          "signature": "ET EXPLOIT VSFTPD Backdoor User Login Smiley",
+          "estado": "desabilitada"
+        }
+      ]
+    },
+    {
+      "ranking": 6,
+      "categoria": "Tráfego UDP (Portas Diversas)",
+      "prioritaria_80_20": false,
+      "status": "COBERTA",
+      "fluxos_no_eve": 204,
+      "fluxos_com_alerta": 2,
+      "alertas_et_open": 2,
+      "alertas_motor": 0,
+      "alertas_total": 2,
+      "assinaturas": [
+        {
+          "signature_id": 2101411,
+          "signature": "GPL SNMP public access udp",
+          "category": "Attempted Information Leak",
+          "origem": "et_open",
+          "alertas": 1
+        },
+        {
+          "signature_id": 2101616,
+          "signature": "GPL DNS named version attempt",
+          "category": "Attempted Information Leak",
+          "origem": "et_open",
+          "alertas": 1
+        }
+      ],
+      "regras_referencia": [
+        {
+          "signature_id": 2101411,
+          "signature": "GPL SNMP public access udp",
+          "estado": "habilitada"
+        },
+        {
+          "signature_id": 2101616,
+          "signature": "GPL DNS named version attempt",
+          "estado": "habilitada"
+        },
+        {
+          "signature_id": 2016016,
+          "signature": "ET DOS DNS Amplification Attack Inbound",
+          "estado": "habilitada"
+        }
+      ]
+    },
+    {
+      "ranking": 7,
+      "categoria": "Registros Anômalos / Zerados (Proto 0)",
+      "prioritaria_80_20": false,
+      "status": "SEM_FLUXO",
+      "fluxos_no_eve": 0,
+      "fluxos_com_alerta": 0,
+      "alertas_et_open": 0,
+      "alertas_motor": 0,
+      "alertas_total": 0,
+      "assinaturas": [],
+      "regras_referencia": []
+    },
+    {
+      "ranking": 8,
+      "categoria": "Outros Protocolos (IPv6-ICMP/IGMP)",
+      "prioritaria_80_20": false,
+      "status": "SEM_FLUXO",
+      "fluxos_no_eve": 0,
+      "fluxos_com_alerta": 0,
+      "alertas_et_open": 0,
+      "alertas_motor": 0,
+      "alertas_total": 0,
+      "assinaturas": [],
+      "regras_referencia": []
+    }
+  ],
+  "cobertas": [
+    "ICMP Flood / Ping Sweep (ICMP)",
+    "Web / HTTP (Portas 80/8180/8009)",
+    "FTP / Brute Force (Porta 21)",
+    "Tráfego UDP (Portas Diversas)"
+  ],
+  "nao_cobertas": [
+    "TCP Porta 53 (DNS / Flood)",
+    "TCP Varredura / Port Scan (Port Scan)"
+  ],
+  "sem_fluxo": [
+    "Registros Anômalos / Zerados (Proto 0)",
+    "Outros Protocolos (IPv6-ICMP/IGMP)"
+  ]
+}
