@@ -193,7 +193,7 @@ def executar(input_path: Path | None, output_dir: Path, manifest_path: Path, dat
         encoding="utf-8",
     )
 
-    print("=== ETAPA 1 CONCLUÍDA (IDS 10 | dataset={dataset}) ===")
+    print(f"=== ETAPA 1 CONCLUÍDA (IDS 10 | dataset={dataset}) ===")
     print(f"Total de registros : {len(df)}")
     print(f"Treino ({1 - TEST_SIZE:.0%})     : {len(train_df)} -> {treino_path}")
     print(f"Teste  ({TEST_SIZE:.0%})     : {len(test_df)} -> {teste_path}")
