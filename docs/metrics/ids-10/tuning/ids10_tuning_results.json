@@ -43,22 +43,22 @@
       "tuning_seconds": 44.69
     },
     "catboost": {
-      "best_cv_pr_auc": 0.9723668055407442,
+      "best_cv_pr_auc": 0.9968113146633109,
       "best_params": {
         "iterations": 200,
         "depth": 8,
-        "learning_rate": 0.1
+        "learning_rate": 0.03
       },
-      "tuning_seconds": 294.15
+      "tuning_seconds": 427.37
     },
     "isolation_forest": {
-      "best_cv_pr_auc": 0.9208770170174846,
+      "best_cv_pr_auc": 0.9740186993684938,
       "best_params": {
-        "n_estimators": 200,
+        "n_estimators": 300,
         "max_samples": 512,
-        "contamination": "auto"
+        "contamination": 0.05
       },
-      "tuning_seconds": 55.9
+      "tuning_seconds": 49.62
     }
   }
 }
