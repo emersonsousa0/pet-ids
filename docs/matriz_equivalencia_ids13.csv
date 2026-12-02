@@ -1,0 +1,30 @@
+Coluna_Kaggle;Campo_Suricata;Situacao;Observacao
+srcip;src_ip;Disponivel;Endereco IP de origem
+sport;src_port;Disponivel;Porta de origem
+dstip;dest_ip;Disponivel;Endereco IP de destino
+dsport;dest_port;Disponivel;Porta de destino
+proto;proto;Disponivel;Protocolo de rede
+state;state;Parcial;Valores e significados precisam ser compatibilizados
+dur;dur_calculada_s;Calculada;Diferenca entre inicio e fim do fluxo
+sbytes;bytes_toserver;Candidato;Bytes enviados no sentido origem destino
+dbytes;bytes_toclient;Candidato;Bytes enviados no sentido destino origem
+sttl;;Ausente;TTL nao exportado no CSV de fluxos
+service;app_protocol;Parcial;Protocolo de aplicacao nao equivale necessariamente ao service
+Sload;sload_bytes_s;Calculada;Bytes enviados divididos pela duracao
+Dload;dload_bytes_s;Calculada;Bytes recebidos divididos pela duracao
+Spkts;pkts_toserver;Candidato;Pacotes enviados no sentido origem destino
+Dpkts;pkts_toclient;Candidato;Pacotes enviados no sentido destino origem
+swin;;Ausente;Janela TCP nao exportada
+stcpb;;Ausente;Campo TCP nao exportado
+dtcpb;;Ausente;Campo TCP nao exportado
+smeansz;smeansz_bytes_pkt;Calculada;Bytes enviados divididos pelos pacotes enviados
+dmeansz;dmeansz_bytes_pkt;Calculada;Bytes recebidos divididos pelos pacotes recebidos
+trans_depth;;Ausente;Profundidade de transacao HTTP nao mapeada
+res_bdy_len;;Ausente;Tamanho do corpo da resposta nao mapeado
+Stime;start;Candidato;Horario inicial precisa de validacao semantica
+Ltime;end;Candidato;Horario final precisa de validacao semantica
+synack;;Ausente;Tempo de resposta SYN-ACK nao exportado
+ackdat;;Ausente;Tempo de resposta ACK nao exportado
+is_sm_ips_ports;;Ausente;Caracteristica derivada ainda nao implementada
+ct_state_ttl;;Ausente;Caracteristica contextual ainda nao implementada
+Label;;Ausente;Rotulo depende de classificacao ou rotulagem externa
