@@ -118,6 +118,16 @@ Suricata não cria fluxo para IGMP.
    mesmo sha256 do `suricata.rules`, e reprocessar o PCAP dá a mesma cobertura (1.517
    alertas nas duas execuções).
 
+## 4.1 Compatibilidade com a IDS 12 (versão do Suricata)
+
+A IDS 12 usou o Suricata 6.0.4 (padrão do `apt` do Ubuntu 22.04 no `ids-sensor`), e esta
+entrega usa o 8.0.3. O mesmo PCAP foi processado em 6.0.4, 7.0.3 (versão do `apt` do
+Ubuntu 24.04, sistema do sensor original segundo o artigo) e 8.0.3, e os três `eve.json`
+passaram pelo conversor da IDS 12. Resultado: **as 20 colunas do CSV saíram idênticas nas
+4.520 linhas** nas três comparações. A proposta de versão de referência e a regra para
+manter a compatibilidade estão no `docs/decisions/ADR-004-versao-suricata.md`. As
+evidências estão em `docs/metrics/ids-14/paridade/`.
+
 ## 5. Limitações
 
 - O PCAP é sintético. Ele imita o padrão das ferramentas, mas não substitui um PCAP real
