@@ -1,0 +1,12 @@
+{
+  "fonte": "ET Open",
+  "url": "file:///saida/regras/emerging.rules-11345.tar.gz",
+  "et_open_versao": "11345",
+  "regra_mais_recente_updated_at": "2026_11_30",
+  "tarball_sha256": "8722acd9d993c586f302258ab0b4a75980b689abfdf59c7532a7aa81f3f88e0f",
+  "suricata_rules_sha256": "8b509a871e11d85f3e898b8161ea8b5a9317c135c1f666e86e0c6e7dd454cbc8",
+  "regras_total": 69573,
+  "regras_habilitadas": 53598,
+  "instalado_em": "2026-12-01T19:21:23Z",
+  "suricata_update": "suricata-update version 1.3.7"
+}

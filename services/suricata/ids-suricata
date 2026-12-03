@@ -1,0 +1,195 @@
+#!/bin/bash
+# IDS 14: Suricata em contêiner lendo PCAP com regras ET Open.
+#
+# Subcomandos:
+#   regras                    baixa/instala o ET Open e grava o lock da versao
+#   pcap <arquivo> [nome]     processa um PCAP e gera eve.json + cobertura 80/20
+#   pcap-sintetico [nome]     gera o PCAP sintetico do laboratorio em /pcaps
+#   versao                    mostra a versao do Suricata e das regras instaladas
+#
+# Variaveis:
+#   ET_OPEN_URL   origem das regras (https://... ou file:///saida/regras/<tarball>)
+#   REDE_PERFIL   padrao (suricata.yaml sem alteracao) ou laboratorio (EXTERNAL_NET=any)
+set -euo pipefail
+
+REGRAS_DIR=/var/lib/suricata/rules
+REGRAS="${REGRAS_DIR}/suricata.rules"
+LOCK="${REGRAS_DIR}/regras.lock.json"
+ET_DIR=/var/lib/suricata/et-open
+CONFIG=/etc/suricata/suricata.yaml
+PCAPS=/pcaps
+SAIDA=/saida
+APP=/opt/ids
+
+# Mesmo endereco que o suricata-update usa para "et/open" nesta versao do Suricata.
+ET_OPEN_URL="${ET_OPEN_URL:-https://rules.emergingthreats.net/open/suricata-8.0.3/emerging.rules.tar.gz}"
+
+# Opcoes fixas da leitura de PCAP (registradas no execucao.json):
+#   -k none          nao descarta pacotes com checksum errado (offload na captura)
+#   --runmode single uma thread: ordem de eventos deterministica entre execucoes
+#   community-id     facilita cruzar o eve.json com outras ferramentas
+OPCOES_SURICATA=(
+    -k none
+    --runmode single
+    --set outputs.1.eve-log.community-id=true
+)
+
+# Perfil de rede. No suricata.yaml padrao, HOME_NET inclui 192.168.0.0/16 e
+# EXTERNAL_NET e !$HOME_NET: atacante e alvo do laboratorio (192.168.56.x) ficam
+# os dois em HOME_NET e as regras "$EXTERNAL_NET -> $HOME_NET" nao disparam.
+# O perfil "laboratorio" considera qualquer origem como externa.
+REDE_PERFIL="${REDE_PERFIL:-padrao}"
+case "${REDE_PERFIL}" in
+    padrao) ;;
+    laboratorio) OPCOES_SURICATA+=(--set vars.address-groups.EXTERNAL_NET=any) ;;
+    *)
+        echo "REDE_PERFIL invalido: ${REDE_PERFIL} (use padrao ou laboratorio)" >&2
+        exit 2
+        ;;
+esac
+
+ajustar_dono() {
+    if [[ -n "${HOST_UID:-}" ]]; then
+        chown -R "${HOST_UID}:${HOST_GID:-${HOST_UID}}" "$@" 2>/dev/null || true
+    fi
+}
+
+cmd_regras() {
+    mkdir -p "${ET_DIR}"
+    local tarball="${ET_DIR}/emerging.rules.tar.gz"
+    local versao="${ET_OPEN_VERSAO:-}"
+
+    case "${ET_OPEN_URL}" in
+        http://* | https://*)
+            echo "Baixando ET Open: ${ET_OPEN_URL}"
+            curl -fsSL -o "${tarball}" "${ET_OPEN_URL}"
+            if [[ -z "${versao}" ]]; then
+                versao="$(curl -fsSL "${ET_OPEN_URL%/*}/version.txt" 2>/dev/null | tr -d '[:space:]' || true)"
+            fi
+            ;;
+        file://*)
+            local origem="${ET_OPEN_URL#file://}"
+            echo "Usando tarball local: ${origem}"
+            cp "${origem}" "${tarball}"
+            if [[ -z "${versao}" && "${origem}" =~ emerging\.rules-([0-9]+)\.tar\.gz$ ]]; then
+                versao="${BASH_REMATCH[1]}"
+            fi
+            ;;
+        *)
+            echo "ET_OPEN_URL deve comecar com https://, http:// ou file://" >&2
+            exit 2
+            ;;
+    esac
+
+    suricata-update --no-reload --url "file://${tarball}"
+
+    local total habilitadas sha_tar sha_regras atualizado
+    total="$(grep -cE '^#? ?(alert|drop|reject|pass) ' "${REGRAS}" || true)"
+    habilitadas="$(grep -cE '^(alert|drop|reject|pass) ' "${REGRAS}" || true)"
+    sha_tar="$(sha256sum "${tarball}" | cut -d' ' -f1)"
+    sha_regras="$(sha256sum "${REGRAS}" | cut -d' ' -f1)"
+    atualizado="$(grep -o 'updated_at [0-9_]*' "${REGRAS}" | sort -u | tail -n 1 | cut -d' ' -f2)" || true
+
+    cat >"${LOCK}" <<EOF
+{
+  "fonte": "ET Open",
+  "url": "${ET_OPEN_URL}",
+  "et_open_versao": "${versao:-desconhecida}",
+  "regra_mais_recente_updated_at": "${atualizado:-desconhecido}",
+  "tarball_sha256": "${sha_tar}",
+  "suricata_rules_sha256": "${sha_regras}",
+  "regras_total": ${total:-0},
+  "regras_habilitadas": ${habilitadas:-0},
+  "instalado_em": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "suricata_update": "$(suricata-update -V 2>&1 | tail -1)"
+}
+EOF
+
+    # Copia o tarball para data/suricata/regras/: quem tiver este arquivo reinstala
+    # exatamente as mesmas regras com ET_OPEN_URL=file:///saida/regras/<arquivo>.
+    mkdir -p "${SAIDA}/regras"
+    cp "${tarball}" "${SAIDA}/regras/emerging.rules-${versao:-desconhecida}.tar.gz"
+    cp "${LOCK}" "${SAIDA}/regras/regras.lock.json"
+    ajustar_dono "${SAIDA}/regras"
+
+    echo
+    cat "${LOCK}"
+}
+
+cmd_pcap() {
+    local arquivo="${1:-}"
+    if [[ -z "${arquivo}" ]]; then
+        echo "Uso: ids-suricata pcap <arquivo.pcap> [nome-da-saida]" >&2
+        exit 2
+    fi
+    if [[ ! -f "${arquivo}" && -f "${PCAPS}/${arquivo}" ]]; then
+        arquivo="${PCAPS}/${arquivo}"
+    fi
+    if [[ ! -f "${arquivo}" ]]; then
+        echo "PCAP nao encontrado: ${arquivo} (coloque-o em data/pcap/)" >&2
+        exit 2
+    fi
+    if [[ ! -s "${REGRAS}" ]]; then
+        echo "Regras ainda nao instaladas; executando 'regras' antes."
+        cmd_regras
+    fi
+
+    local nome="${2:-$(basename "${arquivo%.*}")}"
+    if [[ -z "${2:-}" && "${REDE_PERFIL}" != "padrao" ]]; then
+        nome="${nome}-${REDE_PERFIL}"
+    fi
+    local destino="${SAIDA}/${nome}"
+    rm -rf "${destino}"
+    mkdir -p "${destino}"
+
+    echo "$(suricata -V) | perfil de rede: ${REDE_PERFIL} | lendo ${arquivo}"
+    suricata -c "${CONFIG}" -r "${arquivo}" -l "${destino}" "${OPCOES_SURICATA[@]}"
+
+    # Configuracao efetiva usada (suricata.yaml + --set), para comparar execucoes.
+    suricata -c "${CONFIG}" --dump-config "${OPCOES_SURICATA[@]}" >"${destino}/config-efetiva.txt" 2>/dev/null || true
+
+    python3 "${APP}/manifesto.py" \
+        --pcap "${arquivo}" \
+        --saida "${destino}" \
+        --config "${CONFIG}" \
+        --regras "${REGRAS}" \
+        --regras-lock "${LOCK}" \
+        --opcoes "${OPCOES_SURICATA[*]}"
+
+    echo
+    python3 "${APP}/cobertura_pareto.py" \
+        --eve "${destino}/eve.json" \
+        --regras "${REGRAS}" \
+        --perfil "${REDE_PERFIL}" \
+        --saida "${destino}"
+
+    ajustar_dono "${destino}"
+    echo
+    echo "Saida em data/suricata/${nome}/: eve.json, fast.log, execucao.json, cobertura_pareto.{json,md}"
+}
+
+cmd_pcap_sintetico() {
+    local nome="${1:-sintetico_pareto}"
+    python3 "${APP}/gera_pcap_sintetico.py" "${PCAPS}/${nome}.pcap"
+    ajustar_dono "${PCAPS}/${nome}.pcap" "${PCAPS}/${nome}.cenarios.json"
+}
+
+cmd_versao() {
+    suricata -V
+    echo "Imagem: ${IDS_SURICATA_IMAGEM:-desconhecida}"
+    if [[ -f "${LOCK}" ]]; then
+        cat "${LOCK}"
+    else
+        echo "Regras ET Open ainda nao instaladas (rode: ids-suricata regras)"
+    fi
+}
+
+case "${1:-ajuda}" in
+    regras) cmd_regras ;;
+    pcap) shift; cmd_pcap "$@" ;;
+    pcap-sintetico) shift; cmd_pcap_sintetico "$@" ;;
+    versao) cmd_versao ;;
+    *)
+        sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+        ;;
+esac

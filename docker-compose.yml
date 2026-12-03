@@ -41,6 +41,24 @@ services:
       - ./captures:/captures
     working_dir: /app
 
+  # IDS 14: Suricata 8.0.3 + ET Open lendo PCAP (execucao sob demanda, fora do `make up`).
+  # Ex.: docker compose run --rm suricata pcap sintetico_pareto.pcap
+  suricata:
+    build:
+      context: .
+      dockerfile: services/suricata/Dockerfile
+    image: pet-ids/suricata:8.0.3
+    profiles: ["suricata"]
+    environment:
+      ET_OPEN_URL: ${ET_OPEN_URL:-https://rules.emergingthreats.net/open/suricata-8.0.3/emerging.rules.tar.gz}
+      REDE_PERFIL: ${REDE_PERFIL:-padrao}
+      HOST_UID: ${HOST_UID:-}
+      HOST_GID: ${HOST_GID:-}
+    volumes:
+      - suricata-regras:/var/lib/suricata
+      - ./data/pcap:/pcaps
+      - ./data/suricata:/saida
+
   tools:
     image: ghcr.io/astral-sh/ruff:0.8.6
     profiles: ["tools"]
@@ -53,3 +71,4 @@ services:
 volumes:
   pgdata:
   redisdata:
+  suricata-regras:

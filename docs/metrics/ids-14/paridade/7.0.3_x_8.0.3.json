@@ -1,0 +1,116 @@
+{
+  "rotulo_a": "7.0.3",
+  "rotulo_b": "8.0.3",
+  "comparacao": {
+    "linhas_a": 4520,
+    "linhas_b": 4520,
+    "casadas": 4520,
+    "so_em_a": 0,
+    "so_em_b": 0,
+    "colunas": {
+      "src_ip": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "src_port": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "dst_ip": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "dst_port": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "proto": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "stime": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "ltime": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "dur": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "state": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "service": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "sbytes": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "dbytes": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "spkts": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "dpkts": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "sload": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "dload": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "smeansz": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "dmeansz": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "is_sm_ips_ports": {
+        "linhas": 0,
+        "exemplos": []
+      },
+      "Label": {
+        "linhas": 0,
+        "exemplos": []
+      }
+    }
+  },
+  "campos_so_a": [],
+  "campos_so_b": [
+    "flow.tx_cnt",
+    "ip_v"
+  ],
+  "tipos_a": {
+    "http": 11,
+    "fileinfo": 11,
+    "ftp": 120,
+    "dns": 1,
+    "snmp": 1,
+    "flow": 4520,
+    "stats": 1
+  },
+  "tipos_b": {
+    "http": 11,
+    "fileinfo": 11,
+    "ftp": 120,
+    "dns": 1,
+    "flow": 4520,
+    "snmp": 1,
+    "stats": 1
+  }
+}
