@@ -1,8 +1,8 @@
 # ADR 003: Detecção em paralelo: Suricata (assinaturas) + modelo de ML (fluxos)
 
-- **Status:** Proposto (hipótese, ainda não aceita)
+- **Status:** Aceito
 - **Data:** 2026-11-30
-- **Autores:** a preencher
+- **Autores:** Júlio
 - **Task:** IDS 15 (SCRUM-28)
 - **Diagrama:** [docs/arquitetura-ids.md](../arquitetura-ids.md)
 
