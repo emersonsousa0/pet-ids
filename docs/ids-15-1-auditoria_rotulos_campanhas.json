@@ -1,0 +1,790 @@
+{
+  "part_1_label_attribution": {
+    "timeline_1min": {
+      "total_bins": 592,
+      "pure_attack_bins": 470,
+      "pure_benign_bins": 122,
+      "mixed_bins": 0,
+      "plot": "docs/img/timeline_label_ratio.png"
+    },
+    "time_only_classifier": {
+      "f1_attack": 1.0,
+      "recall_attack": 1.0,
+      "fpr": 0.0,
+      "pr_auc_attack": 1.0,
+      "pr_auc_benign": 1.0,
+      "confusion_matrix": [
+        [
+          5756,
+          0
+        ],
+        [
+          0,
+          27113
+        ]
+      ]
+    },
+    "background_traffic_in_vs_out": {
+      "LLMNR_5355": {
+        "total": 908,
+        "in_window_total": 824,
+        "in_window_atk_pct": 100.0,
+        "out_window_total": 84,
+        "out_window_atk_pct": 0.0
+      },
+      "mDNS_5353": {
+        "total": 302,
+        "in_window_total": 264,
+        "in_window_atk_pct": 100.0,
+        "out_window_total": 38,
+        "out_window_atk_pct": 0.0
+      },
+      "NetBIOS_137_138": {
+        "total": 273,
+        "in_window_total": 237,
+        "in_window_atk_pct": 100.0,
+        "out_window_total": 36,
+        "out_window_atk_pct": 0.0
+      },
+      "DHCP_67_68": {
+        "total": 154,
+        "in_window_total": 129,
+        "in_window_atk_pct": 100.0,
+        "out_window_total": 25,
+        "out_window_atk_pct": 0.0
+      },
+      "ICMPv6": {
+        "total": 472,
+        "in_window_total": 437,
+        "in_window_atk_pct": 100.0,
+        "out_window_total": 35,
+        "out_window_atk_pct": 0.0
+      },
+      "SSDP_1900": {
+        "total": 49,
+        "in_window_total": 49,
+        "in_window_atk_pct": 100.0,
+        "out_window_total": 0,
+        "out_window_atk_pct": 0.0
+      }
+    },
+    "quasi_dup_conflicts": {
+      "conflict_groups_count": 36,
+      "conflict_rows_count": 1218,
+      "top10_conflicts": [
+        {
+          "proto": "UDP",
+          "dsport_num": 5355,
+          "state": "new",
+          "service": "failed",
+          "total": 211,
+          "atk": 195,
+          "ben": 16
+        },
+        {
+          "proto": "UDP",
+          "dsport_num": 5355,
+          "state": "new",
+          "service": "failed",
+          "total": 157,
+          "atk": 131,
+          "ben": 26
+        },
+        {
+          "proto": "UDP",
+          "dsport_num": 5355,
+          "state": "new",
+          "service": "failed",
+          "total": 130,
+          "atk": 120,
+          "ben": 10
+        },
+        {
+          "proto": "UDP",
+          "dsport_num": 137,
+          "state": "new",
+          "service": "failed",
+          "total": 113,
+          "atk": 95,
+          "ben": 18
+        },
+        {
+          "proto": "UDP",
+          "dsport_num": 5355,
+          "state": "new",
+          "service": "failed",
+          "total": 108,
+          "atk": 104,
+          "ben": 4
+        },
+        {
+          "proto": "UDP",
+          "dsport_num": 5355,
+          "state": "new",
+          "service": "failed",
+          "total": 87,
+          "atk": 68,
+          "ben": 19
+        },
+        {
+          "proto": "UDP",
+          "dsport_num": 5355,
+          "state": "new",
+          "service": "failed",
+          "total": 64,
+          "atk": 59,
+          "ben": 5
+        },
+        {
+          "proto": "IPv6-ICMP",
+          "dsport_num": -1,
+          "state": "new",
+          "service": "none",
+          "total": 55,
+          "atk": 43,
+          "ben": 12
+        },
+        {
+          "proto": "IPv6-ICMP",
+          "dsport_num": -1,
+          "state": "new",
+          "service": "none",
+          "total": 34,
+          "atk": 24,
+          "ben": 10
+        },
+        {
+          "proto": "UDP",
+          "dsport_num": 5355,
+          "state": "new",
+          "service": "failed",
+          "total": 32,
+          "atk": 31,
+          "ben": 1
+        }
+      ]
+    },
+    "http_both_classes": {
+      "total_combinations_in_both": 12,
+      "top15": [
+        {
+          "trans_depth": "GET",
+          "res_bdy_len": "/",
+          "total": 3802,
+          "ben": 3727,
+          "atk": 75
+        },
+        {
+          "trans_depth": "GET",
+          "res_bdy_len": "/robots.txt",
+          "total": 1265,
+          "ben": 1260,
+          "atk": 5
+        },
+        {
+          "trans_depth": "GET",
+          "res_bdy_len": "/dvwa/login.php",
+          "total": 326,
+          "ben": 54,
+          "atk": 272
+        },
+        {
+          "trans_depth": "GET",
+          "res_bdy_len": "/favicon.ico",
+          "total": 39,
+          "ben": 14,
+          "atk": 25
+        },
+        {
+          "trans_depth": "GET",
+          "res_bdy_len": "/phpMyAdmin/",
+          "total": 36,
+          "ben": 34,
+          "atk": 2
+        },
+        {
+          "trans_depth": "GET",
+          "res_bdy_len": "/dvwa/",
+          "total": 28,
+          "ben": 27,
+          "atk": 1
+        },
+        {
+          "trans_depth": "GET",
+          "res_bdy_len": "/dvwa/dvwa/images/login_logo.png",
+          "total": 26,
+          "ben": 18,
+          "atk": 8
+        },
+        {
+          "trans_depth": "GET",
+          "res_bdy_len": "/dvwa/dvwa/css/login.css",
+          "total": 26,
+          "ben": 18,
+          "atk": 8
+        },
+        {
+          "trans_depth": "GET",
+          "res_bdy_len": "/phpMyAdmin/favicon.ico",
+          "total": 12,
+          "ben": 10,
+          "atk": 2
+        },
+        {
+          "trans_depth": "GET",
+          "res_bdy_len": "/phpMyAdmin/print.css",
+          "total": 12,
+          "ben": 10,
+          "atk": 2
+        },
+        {
+          "trans_depth": "GET",
+          "res_bdy_len": "/phpMyAdmin/themes/original/img/logo_right.png",
+          "total": 12,
+          "ben": 10,
+          "atk": 2
+        },
+        {
+          "trans_depth": "GET",
+          "res_bdy_len": "/phpMyAdmin/themes/original/img/s_warn.png",
+          "total": 12,
+          "ben": 10,
+          "atk": 2
+        }
+      ]
+    },
+    "srcip_top10": [
+      {
+        "srcip": "192.168.56.1",
+        "total": 41156,
+        "atk": 24524,
+        "ben": 16632
+      },
+      {
+        "srcip": "192.168.56.103",
+        "total": 2859,
+        "atk": 2859,
+        "ben": 0
+      },
+      {
+        "srcip": "192.168.56.100",
+        "total": 544,
+        "atk": 459,
+        "ben": 85
+      },
+      {
+        "srcip": "fe80:0000:0000:0000:1e41:9132:c5af:6169",
+        "total": 487,
+        "atk": 425,
+        "ben": 62
+      },
+      {
+        "srcip": "192.168.56.102",
+        "total": 9828,
+        "atk": 401,
+        "ben": 9427
+      },
+      {
+        "srcip": "10.0.3.15",
+        "total": 226,
+        "atk": 226,
+        "ben": 0
+      },
+      {
+        "srcip": "fe80:0000:0000:0000:0a00:27ff:fe65:f24b",
+        "total": 144,
+        "atk": 144,
+        "ben": 0
+      },
+      {
+        "srcip": "fe80:0000:0000:0000:0000:0000:0000:0002",
+        "total": 142,
+        "atk": 142,
+        "ben": 0
+      },
+      {
+        "srcip": "fe80:0000:0000:0000:2cd5:ca7d:ed83:d663",
+        "total": 135,
+        "atk": 135,
+        "ben": 0
+      },
+      {
+        "srcip": "fe80:0000:0000:0000:0a00:27ff:fef0:2361",
+        "total": 59,
+        "atk": 59,
+        "ben": 0
+      }
+    ],
+    "orig_label_counts": {
+      "1": 29546,
+      "0": 26280
+    }
+  },
+  "part_2_campaigns": {
+    "gap_min": 5,
+    "attacks_without_stime": 4,
+    "total_campaigns": 3739,
+    "suspect_background_campaigns": 766,
+    "campaigns_top20": [
+      {
+        "campaign_id": "C133",
+        "start": "2025-07-30 23:13:29.428322+00:00",
+        "end": "2025-07-30 23:24:35.617533+00:00",
+        "n_flows": 16273,
+        "proto": "TCP",
+        "dsport": 53,
+        "state_dom": "new",
+        "dur_median": 14.999853,
+        "qdup_pct": 99.88324218029867,
+        "suspect_background": false,
+        "srcip_dom": "192.168.56.1"
+      },
+      {
+        "campaign_id": "C3411",
+        "start": "2025-07-30 11:45:28.319451+00:00",
+        "end": "2025-07-30 11:45:28.319451+00:00",
+        "n_flows": 141,
+        "proto": "IPv6-ICMP",
+        "dsport": -1,
+        "state_dom": "new",
+        "dur_median": 0.0,
+        "qdup_pct": 99.29078014184397,
+        "suspect_background": true,
+        "srcip_dom": "fe80:0000:0000:0000:0000:0000:0000:0002"
+      },
+      {
+        "campaign_id": "C141",
+        "start": "2025-07-30 12:19:40.879548+00:00",
+        "end": "2025-07-30 12:20:11.286820+00:00",
+        "n_flows": 123,
+        "proto": "TCP",
+        "dsport": 80,
+        "state_dom": "closed",
+        "dur_median": 15.034807,
+        "qdup_pct": 54.47154471544715,
+        "suspect_background": false,
+        "srcip_dom": "192.168.56.1"
+      },
+      {
+        "campaign_id": "C142",
+        "start": "2025-07-30 12:25:50.176495+00:00",
+        "end": "2025-07-30 12:26:21.972016+00:00",
+        "n_flows": 120,
+        "proto": "TCP",
+        "dsport": 80,
+        "state_dom": "closed",
+        "dur_median": 15.043912500000001,
+        "qdup_pct": 50.0,
+        "suspect_background": false,
+        "srcip_dom": "192.168.56.1"
+      },
+      {
+        "campaign_id": "C105",
+        "start": "2025-07-30 23:45:07.456352+00:00",
+        "end": "2025-07-30 23:49:11.874158+00:00",
+        "n_flows": 104,
+        "proto": "TCP",
+        "dsport": 21,
+        "state_dom": "closed",
+        "dur_median": 9.642145,
+        "qdup_pct": 10.576923076923077,
+        "suspect_background": false,
+        "srcip_dom": "192.168.56.1"
+      },
+      {
+        "campaign_id": "C3166",
+        "start": "2025-07-30 23:58:57.085370+00:00",
+        "end": "2025-07-31 00:03:30.432131+00:00",
+        "n_flows": 80,
+        "proto": "TCP",
+        "dsport": 8180,
+        "state_dom": "closed",
+        "dur_median": 3.0815989999999998,
+        "qdup_pct": 20.0,
+        "suspect_background": false,
+        "srcip_dom": "192.168.56.103"
+      },
+      {
+        "campaign_id": "C2500",
+        "start": "2025-07-30 23:57:42.779157+00:00",
+        "end": "2025-07-31 00:03:25.738650+00:00",
+        "n_flows": 48,
+        "proto": "TCP",
+        "dsport": 21,
+        "state_dom": "closed",
+        "dur_median": 7.7325135,
+        "qdup_pct": 2.083333333333333,
+        "suspect_background": false,
+        "srcip_dom": "192.168.56.103"
+      },
+      {
+        "campaign_id": "C3520",
+        "start": "2025-07-30 11:44:38.680188+00:00",
+        "end": "2025-07-30 11:44:38.680188+00:00",
+        "n_flows": 43,
+        "proto": "IPv6-ICMP",
+        "dsport": -1,
+        "state_dom": "new",
+        "dur_median": 0.0,
+        "qdup_pct": 97.67441860465115,
+        "suspect_background": true,
+        "srcip_dom": "fe80:0000:0000:0000:0a00:27ff:fec2:1853"
+      },
+      {
+        "campaign_id": "C3624",
+        "start": "2025-07-30 13:10:27.955158+00:00",
+        "end": "2025-07-30 13:11:56.000817+00:00",
+        "n_flows": 42,
+        "proto": "UDP",
+        "dsport": 5355,
+        "state_dom": "new",
+        "dur_median": 0.0,
+        "qdup_pct": 90.47619047619048,
+        "suspect_background": true,
+        "srcip_dom": "fe80:0000:0000:0000:1e41:9132:c5af:6169"
+      },
+      {
+        "campaign_id": "C2253",
+        "start": "2025-07-30 13:10:27.952939+00:00",
+        "end": "2025-07-30 13:11:56.000859+00:00",
+        "n_flows": 40,
+        "proto": "UDP",
+        "dsport": 5355,
+        "state_dom": "new",
+        "dur_median": 0.0,
+        "qdup_pct": 90.0,
+        "suspect_background": true,
+        "srcip_dom": "192.168.56.1"
+      },
+      {
+        "campaign_id": "C2308",
+        "start": "2025-07-30 23:31:47.997846+00:00",
+        "end": "2025-07-30 23:34:12.583717+00:00",
+        "n_flows": 35,
+        "proto": "UDP",
+        "dsport": 5355,
+        "state_dom": "new",
+        "dur_median": 0.410686,
+        "qdup_pct": 82.85714285714286,
+        "suspect_background": true,
+        "srcip_dom": "192.168.56.1"
+      },
+      {
+        "campaign_id": "C2515",
+        "start": "2025-07-30 23:58:56.943548+00:00",
+        "end": "2025-07-31 00:03:23.486370+00:00",
+        "n_flows": 35,
+        "proto": "TCP",
+        "dsport": 80,
+        "state_dom": "closed",
+        "dur_median": 0.173216,
+        "qdup_pct": 2.857142857142857,
+        "suspect_background": false,
+        "srcip_dom": "192.168.56.103"
+      },
+      {
+        "campaign_id": "C3679",
+        "start": "2025-07-30 23:31:47.997821+00:00",
+        "end": "2025-07-30 23:34:12.583698+00:00",
+        "n_flows": 33,
+        "proto": "UDP",
+        "dsport": 5355,
+        "state_dom": "new",
+        "dur_median": 0.410678,
+        "qdup_pct": 78.78787878787878,
+        "suspect_background": true,
+        "srcip_dom": "fe80:0000:0000:0000:1e41:9132:c5af:6169"
+      },
+      {
+        "campaign_id": "C3648",
+        "start": "2025-07-30 17:28:16.696890+00:00",
+        "end": "2025-07-30 17:34:21.461881+00:00",
+        "n_flows": 27,
+        "proto": "UDP",
+        "dsport": 5355,
+        "state_dom": "new",
+        "dur_median": 0.410775,
+        "qdup_pct": 85.18518518518519,
+        "suspect_background": true,
+        "srcip_dom": "fe80:0000:0000:0000:1e41:9132:c5af:6169"
+      },
+      {
+        "campaign_id": "C2350",
+        "start": "2025-07-31 18:49:03.984883+00:00",
+        "end": "2025-07-31 19:15:04.017000+00:00",
+        "n_flows": 27,
+        "proto": "UDP",
+        "dsport": 1900,
+        "state_dom": "new",
+        "dur_median": 3.001531,
+        "qdup_pct": 85.18518518518519,
+        "suspect_background": true,
+        "srcip_dom": "192.168.56.1"
+      },
+      {
+        "campaign_id": "C2277",
+        "start": "2025-07-30 17:28:16.696937+00:00",
+        "end": "2025-07-30 17:34:21.461909+00:00",
+        "n_flows": 25,
+        "proto": "UDP",
+        "dsport": 5355,
+        "state_dom": "new",
+        "dur_median": 0.410796,
+        "qdup_pct": 88.0,
+        "suspect_background": true,
+        "srcip_dom": "192.168.56.1"
+      },
+      {
+        "campaign_id": "C3523",
+        "start": "2025-07-30 12:12:50.679680+00:00",
+        "end": "2025-07-30 12:15:59.433201+00:00",
+        "n_flows": 25,
+        "proto": "IPv6-ICMP",
+        "dsport": -1,
+        "state_dom": "new",
+        "dur_median": 0.0,
+        "qdup_pct": 92.0,
+        "suspect_background": true,
+        "srcip_dom": "fe80:0000:0000:0000:0a00:27ff:fef0:2361"
+      },
+      {
+        "campaign_id": "C3145",
+        "start": "2025-07-30 23:58:57.039602+00:00",
+        "end": "2025-07-31 00:02:12.878575+00:00",
+        "n_flows": 25,
+        "proto": "TCP",
+        "dsport": 8009,
+        "state_dom": "established",
+        "dur_median": 94.513948,
+        "qdup_pct": 4.0,
+        "suspect_background": false,
+        "srcip_dom": "192.168.56.103"
+      },
+      {
+        "campaign_id": "C3631",
+        "start": "2025-07-30 14:26:48.767710+00:00",
+        "end": "2025-07-30 14:33:56.935866+00:00",
+        "n_flows": 21,
+        "proto": "UDP",
+        "dsport": 5355,
+        "state_dom": "new",
+        "dur_median": 0.410596,
+        "qdup_pct": 85.71428571428571,
+        "suspect_background": true,
+        "srcip_dom": "fe80:0000:0000:0000:1e41:9132:c5af:6169"
+      },
+      {
+        "campaign_id": "C2260",
+        "start": "2025-07-30 14:26:48.767805+00:00",
+        "end": "2025-07-30 14:33:56.935887+00:00",
+        "n_flows": 20,
+        "proto": "UDP",
+        "dsport": 5355,
+        "state_dom": "new",
+        "dur_median": 0.410647,
+        "qdup_pct": 85.0,
+        "suspect_background": true,
+        "srcip_dom": "192.168.56.1"
+      }
+    ]
+  },
+  "part_3_dataset_v2": {
+    "attacker_ips_inferred": [
+      "192.168.56.1",
+      "192.168.56.102",
+      "192.168.56.103",
+      "fe80:0000:0000:0000:0000:0000:0000:0002",
+      "fe80:0000:0000:0000:0a00:27ff:fe65:f24b",
+      "fe80:0000:0000:0000:1e41:9132:c5af:6169",
+      "fe80:0000:0000:0000:2cd5:ca7d:ed83:d663"
+    ],
+    "diverged_orig_vs_strict": 1995,
+    "ambiguous_total": 2174,
+    "comparison": {
+      "original_label": {
+        "benign": 5746,
+        "attack": 26926,
+        "campaigns": 3740,
+        "qdup_pct": 78.85651322233105
+      },
+      "strict_label": {
+        "benign": 7741,
+        "attack": 24931,
+        "campaigns": 2916,
+        "qdup_pct": 78.85651322233105
+      },
+      "v2_final_kept": {
+        "benign": 4894,
+        "attack": 1520,
+        "campaigns": 821,
+        "qdup_pct": 0.0
+      }
+    },
+    "out_csv": "data/Dataset_fluxo_ml_v2.csv"
+  },
+  "part_4_metrics_effect": {
+    "loco_by_campaign_C_rf": {
+      "C105": {
+        "n_attack": 93,
+        "recall": 1.0,
+        "fpr_benign": 0.028600612870275793
+      },
+      "C141": {
+        "n_attack": 56,
+        "recall": 0.8035714285714286,
+        "fpr_benign": 0.0
+      },
+      "C142": {
+        "n_attack": 35,
+        "recall": 0.9714285714285714,
+        "fpr_benign": 0.00408997955010225
+      },
+      "C2500": {
+        "n_attack": 47,
+        "recall": 1.0,
+        "fpr_benign": 0.0020429009193054137
+      },
+      "C2515": {
+        "n_attack": 34,
+        "recall": 0.7647058823529411,
+        "fpr_benign": 0.0030643513789581204
+      },
+      "C3145": {
+        "n_attack": 24,
+        "recall": 1.0,
+        "fpr_benign": 0.027579162410623085
+      },
+      "C3166": {
+        "n_attack": 64,
+        "recall": 1.0,
+        "fpr_benign": 0.0
+      },
+      "C_SMALL": {
+        "n_attack": 1167,
+        "recall": 0.9477292202227935,
+        "fpr_benign": 0.00408997955010225
+      }
+    },
+    "models_comparison_v2": {
+      "A_proto_dsport_state": {
+        "rf": {
+          "f1_attack": 0.9243167484232656,
+          "recall_attack": 0.8677631578947368,
+          "fpr": 0.003064977523498161,
+          "pr_auc_attack": 0.9180549924117744,
+          "pr_auc_benign": 0.9514361579664551,
+          "confusion_matrix": [
+            [
+              4879,
+              15
+            ],
+            [
+              201,
+              1319
+            ]
+          ]
+        },
+        "logreg": {
+          "f1_attack": 0.9217330538085255,
+          "recall_attack": 0.8677631578947368,
+          "fpr": 0.00469963220269718,
+          "pr_auc_attack": 0.9276227227474326,
+          "pr_auc_benign": 0.961303526011549,
+          "confusion_matrix": [
+            [
+              4871,
+              23
+            ],
+            [
+              201,
+              1319
+            ]
+          ]
+        }
+      },
+      "C_all_contract_features": {
+        "rf": {
+          "f1_attack": 0.957425410660409,
+          "recall_attack": 0.9394736842105263,
+          "fpr": 0.007151614221495709,
+          "pr_auc_attack": 0.9844732377988559,
+          "pr_auc_benign": 0.9951710146194273,
+          "confusion_matrix": [
+            [
+              4859,
+              35
+            ],
+            [
+              92,
+              1428
+            ]
+          ]
+        },
+        "logreg": {
+          "f1_attack": 0.9292006525285481,
+          "recall_attack": 0.9368421052631579,
+          "fpr": 0.024724152022885165,
+          "pr_auc_attack": 0.9738943308898771,
+          "pr_auc_benign": 0.9836394600266483,
+          "confusion_matrix": [
+            [
+              4773,
+              121
+            ],
+            [
+              96,
+              1424
+            ]
+          ]
+        }
+      },
+      "D_C_without_dsport": {
+        "rf": {
+          "f1_attack": 0.9640239840106596,
+          "recall_attack": 0.9519736842105263,
+          "fpr": 0.007151614221495709,
+          "pr_auc_attack": 0.985476972283905,
+          "pr_auc_benign": 0.9958371346086546,
+          "confusion_matrix": [
+            [
+              4859,
+              35
+            ],
+            [
+              73,
+              1447
+            ]
+          ]
+        },
+        "logreg": {
+          "f1_attack": 0.9285021028793271,
+          "recall_attack": 0.944078947368421,
+          "fpr": 0.027789129546383327,
+          "pr_auc_attack": 0.9729312225877871,
+          "pr_auc_benign": 0.983875949848719,
+          "confusion_matrix": [
+            [
+              4758,
+              136
+            ],
+            [
+              85,
+              1435
+            ]
+          ]
+        }
+      }
+    },
+    "isolation_forest_v2": {
+      "roc_auc": 0.9647706101537028,
+      "pr_auc": 0.9285668837289622,
+      "unique_scores_count": 1881,
+      "total_eval_rows": 2989,
+      "recall_at_fpr": {
+        "fpr_1pct": 0.11644736842105263,
+        "fpr_5pct": 0.7026315789473684,
+        "fpr_10pct": 0.9855263157894737
+      }
+    }
+  }
+}
