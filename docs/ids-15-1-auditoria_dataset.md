@@ -1,3 +1,5 @@
+> **Status: dados de desenvolvimento.** Os rótulos do dataset são consistentes com atribuição por janela de tempo (ver `ids-15-1-auditoria_rotulos_campanhas.md`). Estes números servem para desenvolver o pipeline e **não devem ser reportados como resultado do modelo**.
+
 # Auditoria do Dataset `pet-ids`
 
 ## Resumo Executivo
@@ -114,6 +116,8 @@ $$\text{Precision}(p) = \frac{\text{TPR} \cdot p}{\text{TPR} \cdot p + \text{FPR
 
 O dataset **não possui coluna de tipo de ataque**. Como proposta provisória (não é rótulo verdadeiro), aplicou-se `KMeans (k=4)` sobre `dsport, dur, Spkts, Dpkts` nos 26.926 fluxos de ataque:
 
+> **Resultado descartado:** os clusters (26.049, 1, 1 e 875 fluxos) não segmentam os ataques de forma útil. Um único cluster concentra ~97% dos fluxos, então esta segmentação não deve ser usada para avaliar generalização por tipo de ataque.
+
 | Cluster Provisório | Contagem | Proto Dominante | `dsport` Mediana | `dur` Mediana (s) |
 |---:|---:|---|---:|---:|
 | 0 | 26.049 | TCP | 53 | 15,00 |
@@ -164,4 +168,4 @@ Em paralelo, um **IsolationForest** treinado apenas com tráfego benigno do per�
 
 5. **[MÉDIO] Perda de ataques FTP/DHCP na filtragem por `dur`**
    - *Evidência*: 1.820 ataques excluídos por `dur` ausente, incluindo 1.084 na porta 21 (FTP) e 479 em DHCP (67/68).
-   - *O que fazer*: Revisar o pipeline de extração de fluxos para preencher `dur = 0` em tentativas falhas/curtas em vez de descartá-las.
+   - *O que fazer*: Recuperar o evento de fluxo correspondente a esses registros (pelo `flow_id` do `eve.json` ou reprocessando o PCAP). **Não preencher `dur` com zero**: esses registros não têm dados de fluxo (`state = none`), e valores inventados distorceriam as features.

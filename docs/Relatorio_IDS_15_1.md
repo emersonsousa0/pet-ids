@@ -1,3 +1,5 @@
+> **Status: dados de desenvolvimento.** Os rótulos do dataset são consistentes com atribuição por janela de tempo (ver `ids-15-1-auditoria_rotulos_campanhas.md`). Estes números servem para desenvolver o pipeline e **não devem ser reportados como resultado do modelo**.
+
 # Relatório de Análise e Preparação do Dataset — IDS 15.1
 
 ## 1. Visão Geral

@@ -1,7 +1,9 @@
+> **Status: dados de desenvolvimento.** Os rótulos do dataset são consistentes com atribuição por janela de tempo (ver `ids-15-1-auditoria_rotulos_campanhas.md`). Estes números servem para desenvolver o pipeline e **não devem ser reportados como resultado do modelo**.
+
 # Auditoria de Rótulos e Campanhas — `pet-ids`
 
 ## Resumo Executivo
-Os dados são **fortemente consistentes com rotulagem por janela de tempo** (confiança **alta**): dos 592 blocos de 1 minuto no dataset original, **470 são 100% ataque**, **122 são 100% benigno** e **0 são mistos**. Um classificador treinado **exclusivamente com o horário (`Stime`)** obteve **F1 = 1,000** e **PR-AUC = 1,000** em validação agrupada por tempo. Como consequência, 100% do tráfego de fundo (LLMNR, mDNS, NetBIOS, DHCP, ICMPv6, SSDP) dentro das janelas de ataque foi rotulado como `Label=1`. Geramos `data/Dataset_fluxo_ml_v2.csv` com `label_strict`, `ambiguous`, `campaign_id` e `keep_v2` (4.894 benignos e 1.520 ataques únicos em 821 campanhas, 0% quase-duplicatas). No `v2`, o `IsolationForest` saltou de 15,02% para **70,26% de recall a FPR=5%**, e o modelo completo (`C`, PR-AUC 0,9845) superou claramente o baseline trivial (`A`, PR-AUC 0,9181).
+Os dados são **fortemente consistentes com rotulagem por janela de tempo** (confiança **alta**): dos 592 blocos de 1 minuto no dataset original, **470 são 100% ataque**, **122 são 100% benigno** e **0 são mistos**. Um classificador treinado **exclusivamente com o horário (`Stime`)** obteve **F1 = 1,000** e **PR-AUC = 1,000** em validação agrupada por tempo. Como consequência, 100% do tráfego de fundo (LLMNR, mDNS, NetBIOS, DHCP, ICMPv6, SSDP) dentro das janelas de ataque foi rotulado como `Label=1`. Geramos `data/Dataset_fluxo_ml_v2.csv` com `label_strict`, `ambiguous`, `campaign_id` e `keep_v2` (4.894 benignos e 1.520 ataques únicos em 821 campanhas, 0% quase-duplicatas). No `v2`, o `IsolationForest` obteve **70,26% de recall a FPR=5%** (contra 15,02% no `v1`) e o modelo completo (`C`, PR-AUC 0,9845) ficou à frente do baseline trivial (`A`, PR-AUC 0,9181). **Os resultados de `v1` e `v2` não são comparáveis**: o conjunto de avaliação mudou (a campanha TCP/53 saiu quase toda e a prevalência de ataque caiu de ~82% para ~24%).
 
 ---
 
@@ -30,7 +32,7 @@ Os dados são **fortemente consistentes com rotulagem por janela de tempo** (con
 
 ### 1.6 e 1.7 Origem dos ataques e divergência de contagem
 - **Origem (1.6)**: `192.168.56.1` gera **24.524 ataques** e **16.632 benignos**; `192.168.56.102` gera 401 ataques e 9.427 benignos; `192.168.56.103` gera apenas ataques (2.859).
-- **Divergência (1.7)**: A contagem real no `Dataset_resumido.csv` é **26.280 benignos (`Label=0`)** e **29.546 ataques (`Label=1`)**. O valor 26.291/29.535 na tabela anterior decorreu de diferença de agrupamento naquela etapa.
+- **Divergência (1.7)**: A contagem real no `Dataset_resumido.csv` é **26.280 benignos (`Label=0`)** e **29.546 ataques (`Label=1`)**. Pendente: a causa da divergência com os valores 26.291/29.535 da tabela anterior não foi identificada; a contagem de referência é a do arquivo.
 
 ---
 
@@ -65,6 +67,8 @@ Regra `label_strict = 1`: `label_orig == 1` **e** `srcip` ∈ IPs atacantes infe
 
 ---
 
+> **Limitações do `label_strict`:** a lista de "IPs atacantes" foi inferida por volume de fluxos com `Label=1`, ou seja, a partir do próprio rótulo por janela. Inclui `192.168.56.102` (a vítima) e endereços IPv6 que parecem pertencer ao próprio host `192.168.56.1`. O rótulo mudou em apenas 1.995 linhas (~7% dos ataques). Além disso, 1.167 dos 1.520 ataques do `v2` ficaram no grupo `C_SMALL`, o que enfraquece a validação leave-one-campaign-out.
+
 ## Parte 4: Efeito nas Métricas (`v2`)
 
 ### 4.1 Leave-One-Campaign-Out (Modelo C — RandomForest)
@@ -86,7 +90,7 @@ Regra `label_strict = 1`: `label_orig == 1` **e** `srcip` ∈ IPs atacantes infe
 | **C** (Todas do contrato) | RF | 0,9867 → **0,9574** | 0,0278 → **0,0072** | 0,9963 → **0,9845** | 0,9688 → **0,9952** |
 | **D** (`C` sem `dsport`) | RF | 0,9869 → **0,9640** | 0,0282 → **0,0072** | 0,9963 → **0,9855** | 0,9688 → **0,9958** |
 
-**Conclusão explícita**: No `v2`, o modelo A (`PR-AUC = 0,9181`) **não** chega mais perto do modelo C (`PR-AUC = 0,9845`), indicando que a limpeza de campanhas e quase-duplicatas reduziu o atalho trivial por porta/protocolo.
+**Conclusão explícita**: No `v2`, o modelo A (`PR-AUC = 0,9181`) **não** chega mais perto do modelo C (`PR-AUC = 0,9845`), indicando que o atalho por porta/protocolo diminuiu no v2, mas parte dessa diferença vem da mudança do conjunto de avaliação.
 
 ### 4.4 Reavaliação do `IsolationForest` (treinado só com benignos iniciais)
 - **ROC-AUC**: `0,9648` | **PR-AUC**: `0,9286` | **Scores únicos**: 1.881 em 2.989 linhas.
