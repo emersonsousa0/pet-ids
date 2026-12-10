@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -18,7 +19,6 @@ from sklearn.ensemble import IsolationForest
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import (
     average_precision_score,
-    f1_score,
     recall_score,
     roc_auc_score,
     roc_curve,
@@ -121,10 +121,10 @@ def run_part_1(orig: pd.DataFrame, prep_merged: pd.DataFrame, out_dir: Path) -> 
         in_w = sub[sub["in_atk_window"]]
         out_w = sub[~sub["in_atk_window"]]
         bg_stats[name] = {
-            "total": int(len(sub)),
-            "in_window_total": int(len(in_w)),
+            "total": len(sub),
+            "in_window_total": len(in_w),
             "in_window_atk_pct": float(in_w["Label"].mean() * 100) if len(in_w) > 0 else 0.0,
-            "out_window_total": int(len(out_w)),
+            "out_window_total": len(out_w),
             "out_window_atk_pct": float(out_w["Label"].mean() * 100) if len(out_w) > 0 else 0.0,
         }
 
@@ -173,7 +173,7 @@ def run_part_1(orig: pd.DataFrame, prep_merged: pd.DataFrame, out_dir: Path) -> 
 
     return {
         "timeline_1min": {
-            "total_bins": int(len(timeline)),
+            "total_bins": len(timeline),
             "pure_attack_bins": pure_atk_bins,
             "pure_benign_bins": pure_ben_bins,
             "mixed_bins": mixed_bins,
@@ -182,12 +182,12 @@ def run_part_1(orig: pd.DataFrame, prep_merged: pd.DataFrame, out_dir: Path) -> 
         "time_only_classifier": time_only_metrics,
         "background_traffic_in_vs_out": bg_stats,
         "quasi_dup_conflicts": {
-            "conflict_groups_count": int(len(conflict_keys)),
-            "conflict_rows_count": int(len(conflict_rows)),
+            "conflict_groups_count": len(conflict_keys),
+            "conflict_rows_count": len(conflict_rows),
             "top10_conflicts": top10_conflicts,
         },
         "http_both_classes": {
-            "total_combinations_in_both": int(len(http_both)),
+            "total_combinations_in_both": len(http_both),
             "top15": http_both.head(15).to_dict(orient="records"),
         },
         "srcip_top10": src_stats.head(10).to_dict(orient="records"),
@@ -226,7 +226,7 @@ def run_part_2(prep_merged: pd.DataFrame, gap_min: int = 5) -> tuple[dict[str, A
             "campaign_id": cid,
             "start": str(g["Stime_dt"].min()),
             "end": str(g["Stime_dt"].max()),
-            "n_flows": int(len(g)),
+            "n_flows": len(g),
             "proto": proto_top,
             "dsport": ds_top,
             "state_dom": str(g["state"].mode().iloc[0]),
@@ -243,7 +243,7 @@ def run_part_2(prep_merged: pd.DataFrame, gap_min: int = 5) -> tuple[dict[str, A
     return {
         "gap_min": gap_min,
         "attacks_without_stime": no_stime,
-        "total_campaigns": int(len(camp_df)),
+        "total_campaigns": len(camp_df),
         "suspect_background_campaigns": int(camp_df["suspect_background"].sum()),
         "campaigns_top20": camp_df.head(20).to_dict(orient="records"),
     }, df
@@ -321,7 +321,7 @@ def run_part_3(
 
     v2_kept = v2_out[v2_out["keep_v2"] == 1]
     return {
-        "attacker_ips_inferred": sorted(list(attacker_ips)),
+        "attacker_ips_inferred": sorted(attacker_ips),
         "diverged_orig_vs_strict": int(diverged.sum()),
         "ambiguous_total": int(df["ambiguous"].sum()),
         "comparison": {
@@ -424,7 +424,7 @@ def run_part_4(v2_df: pd.DataFrame, prep_merged: pd.DataFrame) -> dict[str, Any]
             "roc_auc": roc_auc,
             "pr_auc": pr_auc,
             "unique_scores_count": unique_scores,
-            "total_eval_rows": int(len(y_ev)),
+            "total_eval_rows": len(y_ev),
             "recall_at_fpr": rec_at_fpr,
         },
     }

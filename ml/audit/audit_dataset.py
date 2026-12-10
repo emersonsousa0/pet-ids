@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -19,7 +20,6 @@ from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
-    auc,
     average_precision_score,
     confusion_matrix,
     f1_score,
@@ -72,7 +72,7 @@ def _normalize_common(df: pd.DataFrame) -> pd.DataFrame:
                 out[col] = out[col].astype(int)
             else:
                 # ORIG tem True/NaN (object); PREP tem 0/1 (int64)
-                mapped = out[col].map({True: 1, "True": 1, "true": 1, 1: 1, "1": 1, False: 0, "False": 0, "false": 0, 0: 0, "0": 0})
+                mapped = out[col].map({True: 1, "True": 1, "true": 1, "1": 1, False: 0, "False": 0, "false": 0, "0": 0})
                 out[col] = mapped.fillna(0).astype(int)
     for col in ["service", "ct_state_ttl"]:
         if col in out.columns:
@@ -120,7 +120,7 @@ def run_analysis_1(orig: pd.DataFrame, prep: pd.DataFrame) -> tuple[dict[str, An
     def _counts_by_label(mask: pd.Series) -> dict[str, int]:
         sub = excluded[mask]
         return {
-            "total": int(len(sub)),
+            "total": len(sub),
             "benign": int((sub["Label"] == 0).sum()),
             "attack": int((sub["Label"] == 1).sum()),
         }
@@ -140,10 +140,10 @@ def run_analysis_1(orig: pd.DataFrame, prep: pd.DataFrame) -> tuple[dict[str, An
     )
 
     res = {
-        "orig_rows": int(len(orig)),
-        "prep_rows": int(len(prep)),
+        "orig_rows": len(orig),
+        "prep_rows": len(prep),
         "matched_orig_rows": int(matched_mask.sum()),
-        "excluded_rows": int(len(excluded)),
+        "excluded_rows": len(excluded),
         "unmatched_prep_rows": unmatched_prep,
         "http_excluded": _counts_by_label(http_mask),
         "incomplete_excluded": _counts_by_label(empty_mask),
@@ -205,7 +205,7 @@ def run_analysis_2(prep: pd.DataFrame, included_with_meta: pd.DataFrame) -> dict
     leak_time_pct = float(df_time.iloc[cut:]["_qdup_key"].isin(t_train_keys).mean() * 100)
 
     return {
-        "total_rows": int(len(df)),
+        "total_rows": len(df),
         "total_quasi_duplicates": int(is_dup.sum()),
         "pct_quasi_duplicates_total": float(is_dup.mean() * 100),
         "pct_quasi_duplicates_benign": float(is_dup[benign_mask].mean() * 100),
@@ -474,10 +474,10 @@ def run_analysis_6(prep: pd.DataFrame, included_with_meta: pd.DataFrame) -> dict
 
     src_ben = set(ben["srcip"].dropna().unique())
     src_atk = set(atk["srcip"].dropna().unique())
-    overlap_ips = sorted(list(src_ben.intersection(src_atk)))
+    overlap_ips = sorted(src_ben.intersection(src_atk))
 
     return {
-        "benign_total": int(len(ben)),
+        "benign_total": len(ben),
         "benign_unique_after_qdup": unique_benign,
         "benign_by_proto": {str(k): int(v) for k, v in ben["proto"].value_counts().items()},
         "benign_by_service": {str(k): int(v) for k, v in ben["service"].value_counts().head(10).items()},
