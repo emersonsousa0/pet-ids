@@ -59,6 +59,23 @@ services:
       - ./data/pcap:/pcaps
       - ./data/suricata:/saida
 
+  # IDS 20: une alertas de regra (Suricata) e ML. Execucao: docker compose --profile alerts up alerts
+  alerts:
+    build:
+      context: .
+      dockerfile: services/alerts/Dockerfile
+    profiles: ["alerts"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ids}:${POSTGRES_PASSWORD:-ids_dev}@postgres:5432/${POSTGRES_DB:-ids}
+      REDIS_URL: redis://redis:6379/0
+      ALERT_THRESHOLD: ${ALERT_THRESHOLD:-0.5}
+    restart: unless-stopped
+
   tools:
     image: ghcr.io/astral-sh/ruff:0.8.6
     profiles: ["tools"]

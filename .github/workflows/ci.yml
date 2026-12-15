@@ -34,3 +34,40 @@ jobs:
 
       - name: Teste de fumaça dos scripts
         run: python -m compileall -q scripts
+
+  alerts:
+    name: Testes do serviço alerts (IDS 20)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ids
+          POSTGRES_PASSWORD: ids_test
+          POSTGRES_DB: ids_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ids -d ids_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install -r services/alerts/requirements-dev.txt
+
+      - name: Executar testes
+        working-directory: services/alerts
+        env:
+          TEST_DATABASE_URL: postgresql://ids:ids_test@localhost:5432/ids_test
+        run: pytest -q

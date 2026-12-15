@@ -1,0 +1,145 @@
+# Contrato do servico alerts v0 — PET/IDS 20
+# Une alertas de regra (Suricata) e de ML, aplica o limiar e grava no PostgreSQL.
+#
+# STATUS: draft. Nada aqui foi confirmado com quem publica nos streams.
+# O repositorio nao definia nomes de stream nem campos de payload quando este arquivo foi escrito;
+# tudo marcado como "proposta" e decisao a confirmar. Implementacao de referencia:
+# services/alerts/alerts_service/ (models.py valida os exemplos abaixo; ver tests/test_contract.py).
+#
+# status_de_cada_item: proposta | confirmado | decidido
+version: v0
+status: draft
+data: '2026-12-14'
+task: IDS 20 (SCRUM-33)
+responsavel_jira: Julio Leandro
+depende_de:
+  - task: IDS 16 (SCRUM-29)
+    quem: Darlan Lopes
+    assunto: servico capture publica fluxos
+  - task: IDS 17 (SCRUM-30)
+    quem: Paulo Fernandes de Oliveira Filho
+    assunto: inferencia publica predicoes
+  - task: IDS 18 (SCRUM-31)
+    quem: Erik Lima
+    assunto: alertas do Suricata no Redis Streams
+  - task: IDS 19 (SCRUM-32)
+    quem: Emerson Sousa
+    assunto: esquema do PostgreSQL e migracoes
+
+transporte:
+  tecnologia: Redis Streams
+  grupo_de_consumidores: alerts
+  formato_da_mensagem: 'um unico campo "payload" com JSON (UTF-8)'
+  status: proposta
+  entrega: ao-menos-uma-vez; o servico confirma (XACK) so depois do commit no banco
+
+streams:
+  entrada_regras:
+    nome: suricata.alerts
+    publicado_por: IDS 18
+    status: proposta
+    schema: RuleAlert
+  entrada_ml:
+    nome: flows.predictions
+    publicado_por: IDS 17
+    status: proposta
+    schema: MLPrediction
+  saida_mensagens_invalidas:
+    nome: alerts.dead
+    publicado_por: servico alerts
+    campos: [stream, id, error, payload]
+    status: decidido (interno ao servico)
+
+schemas:
+  FlowRef:
+    descricao: Identifica o fluxo. Todos os campos sao opcionais; o fluxo e unico por (src_ip, src_port, dst_ip, dst_port, protocol, started_at), com NULL tratado como igual a NULL.
+    campos:
+      src_ip: {tipo: string (IP), coluna: flows.src_ip}
+      src_port: {tipo: int 0-65535, coluna: flows.src_port}
+      dst_ip: {tipo: string (IP), coluna: flows.dst_ip}
+      dst_port: {tipo: int 0-65535, coluna: flows.dst_port}
+      protocol: {tipo: string, coluna: flows.protocol}
+      started_at: {tipo: ISO-8601 com fuso, coluna: flows.started_at}
+      ended_at: {tipo: ISO-8601 com fuso, coluna: flows.ended_at}
+  MLPrediction:
+    campos:
+      flow: {tipo: FlowRef, obrigatorio: true}
+      score: {tipo: float, obrigatorio: true, coluna: alerts.score}
+      model_name: {tipo: string nao vazia, obrigatorio: true, coluna: model_versions.model_name}
+      model_version: {tipo: string nao vazia, obrigatorio: true, coluna: model_versions.version}
+      artifact_path: {tipo: string, obrigatorio: false, coluna: model_versions.artifact_path}
+      label: {tipo: string, obrigatorio: false, coluna: alerts.signature}
+  RuleAlert:
+    campos:
+      flow: {tipo: FlowRef, obrigatorio: true}
+      signature: {tipo: string nao vazia, obrigatorio: true, coluna: alerts.signature}
+      sid: {tipo: int, obrigatorio: false, coluna: alerts.metadata.sid}
+      severity: {tipo: string, obrigatorio: false, coluna: alerts.severity}
+      description: {tipo: string, obrigatorio: false, coluna: alerts.description}
+      occurred_at: {tipo: ISO-8601 com fuso, obrigatorio: false, coluna: alerts.occurred_at, se_ausente: NOW()}
+
+regras:
+  alerta_de_regra: grava sempre (source = suricata); nao passa por limiar
+  alerta_de_ml:
+    grava_se: score >= ALERT_THRESHOLD
+    limiar: {variavel: ALERT_THRESHOLD, padrao: 0.5, faixa: '0 a 1', escopo: unico para todos os modelos}
+    abaixo_do_limiar: descartado (nao grava) e confirmado no stream
+    status: proposta (maior-ou-igual e escopo global ainda nao validados)
+  mensagem_duplicada: UNIQUE (source, stream_message_id); reprocessar nao duplica
+  mensagem_invalida: vai para alerts.dead e e confirmada
+  erro_de_banco: mensagem fica pendente e e reprocessada (XAUTOCLAIM ao iniciar)
+  integridade: o banco recusa source = ml sem model_version_id e sem score (alerts_ml_requires_model)
+
+migracao:
+  arquivo: services/postgres/migrations/002_alerts_score_model_version.sql
+  acrescenta_em_alerts: [score, model_version_id, stream_message_id]
+  indices_unicos: [ux_alerts_source_stream_message, ux_flows_tuple]
+  requer: PostgreSQL 15+ (NULLS NOT DISTINCT); compose usa 16
+  status: aguardando alinhamento com IDS 19
+
+exemplos:
+  flows.predictions:
+    flow: {src_ip: 10.0.0.1, src_port: 4444, dst_ip: 10.0.0.2, dst_port: 80, protocol: tcp, started_at: '2026-12-14T10:00:00+00:00'}
+    score: 0.93
+    model_name: random_forest
+    model_version: '3'
+    label: DoS
+  suricata.alerts:
+    flow: {src_ip: 10.0.0.1, src_port: 4444, dst_ip: 10.0.0.2, dst_port: 80, protocol: tcp, started_at: '2026-12-14T10:00:00+00:00'}
+    signature: ET SCAN Nmap
+    sid: 2009582
+    severity: high
+
+pendencias_para_confirmar:
+  - id: P1
+    item: 'nomes dos streams'
+    quem: 'IDS 17 e IDS 18'
+    proposta: 'suricata.alerts e flows.predictions'
+  - id: P2
+    item: 'formato da mensagem'
+    quem: 'IDS 17 e IDS 18'
+    proposta: 'campo payload com JSON'
+  - id: P3
+    item: 'quem grava em flows'
+    quem: 'IDS 16, IDS 17 e IDS 19'
+    proposta: 'o servico alerts faz upsert pela 5-tupla; alternativa: receber flow_id pronto'
+  - id: P4
+    item: '5-tupla e started_at identicos entre Suricata e extrator (fuso, precisao)'
+    quem: 'IDS 16 e IDS 18'
+    impacto: 'sem isso, alerta de regra e de ML caem em fluxos diferentes'
+  - id: P5
+    item: 'escala do score (0 a 1?)'
+    quem: 'IDS 17 e ciencia de dados'
+    impacto: 'Isolation Forest nao devolve probabilidade'
+  - id: P6
+    item: 'origem de model_name e model_version (registro do MLflow?)'
+    quem: 'IDS 17'
+  - id: P7
+    item: 'vocabulario de severity e signature; label do ML vira signature?'
+    quem: 'IDS 18'
+  - id: P8
+    item: 'limiar por modelo em vez de unico; maior-ou-igual versus maior'
+    quem: 'grupo'
+  - id: P9
+    item: 'migracao 002 neste PR ou separada'
+    quem: 'IDS 19'
