@@ -5,8 +5,17 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from services.capture.publisher import ALERTS_STREAM, FLOWS_STREAM, RedisStreamPublisher, process_eve_file
-from services.capture.transformer import parse_suricata_timestamp, transform_alert_event, transform_flow_event
+from services.capture.publisher import (
+    ALERTS_STREAM,
+    FLOWS_STREAM,
+    RedisStreamPublisher,
+    process_eve_file,
+)
+from services.capture.transformer import (
+    parse_suricata_timestamp,
+    transform_alert_event,
+    transform_flow_event,
+)
 
 
 class FakeRedisClient:
