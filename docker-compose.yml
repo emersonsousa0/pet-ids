@@ -59,6 +59,29 @@ services:
       - ./data/pcap:/pcaps
       - ./data/suricata:/saida
 
+  # IDS 16: captura (PCAP ou interface) + Suricata + publicacao no Redis Streams.
+  capture:
+    build:
+      context: .
+      dockerfile: services/capture/Dockerfile
+    profiles: ["capture"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      CAPTURE_MODE: ${CAPTURE_MODE:-pcap}
+      PCAP_FILE: ${PCAP_FILE:-/pcaps/sintetico_pareto.pcap}
+      CAPTURE_INTERFACE: ${CAPTURE_INTERFACE:-eth0}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      REDIS_FLOWS_STREAM: ${REDIS_FLOWS_STREAM:-ids:flows}
+      REDIS_ALERTS_STREAM: ${REDIS_ALERTS_STREAM:-ids:suricata_alerts}
+    volumes:
+      - ./data/pcap:/pcaps:ro
+      - ./suricata-logs:/var/log/suricata
+
   tools:
     image: ghcr.io/astral-sh/ruff:0.8.6
     profiles: ["tools"]
