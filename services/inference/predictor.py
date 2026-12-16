@@ -10,7 +10,11 @@ from typing import Any, Protocol
 
 from pydantic import ValidationError
 
-from services.inference.schema import ClassificationResult, FlowRecord, parse_stream_fields
+from services.inference.schema import (
+    ClassificationResult,
+    FlowRecord,
+    parse_stream_fields,
+)
 
 logger = logging.getLogger("ids.inference")
 
