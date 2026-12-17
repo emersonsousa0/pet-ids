@@ -10,14 +10,17 @@ from dataclasses import dataclass
 class Settings:
     redis_url: str = "redis://localhost:6379/0"
     database_url: str = "postgresql://ids:ids_dev@localhost:5432/ids"
-    rule_stream: str = "suricata.alerts"  # publicado pelo IDS 18
-    ml_stream: str = "flows.predictions"  # publicado pelo IDS 17
+    rule_stream: str = "ids:suricata_alerts"  # contrato confirmado (redis_streams_v1)
+    ml_stream: str = "ids:ml_predictions"  # publicado pela inferencia (IDS 17)
     dead_stream: str = "alerts.dead"
     group: str = "alerts"
     consumer: str = "alerts-1"
     threshold: float = 0.5
     block_ms: int = 2000
     batch_size: int = 100
+    flow_match_window_s: int = (
+        600  # janela para ligar mensagens sem flow_id pela 5-tupla
+    )
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.threshold <= 1.0:
@@ -40,4 +43,7 @@ class Settings:
             threshold=float(e.get("ALERT_THRESHOLD", d.threshold)),
             block_ms=int(e.get("BLOCK_MS", d.block_ms)),
             batch_size=int(e.get("BATCH_SIZE", d.batch_size)),
+            flow_match_window_s=int(
+                e.get("FLOW_MATCH_WINDOW_S", d.flow_match_window_s)
+            ),
         )

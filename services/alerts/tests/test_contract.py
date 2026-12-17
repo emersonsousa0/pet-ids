@@ -6,7 +6,7 @@ import pytest
 import yaml
 
 from alerts_service.config import Settings
-from alerts_service.models import MLPrediction, RuleAlert
+from alerts_service.models import MLPrediction, SuricataAlert
 
 CONTRATO = (
     pathlib.Path(__file__).resolve().parents[3]
@@ -22,8 +22,8 @@ def contrato():
 
 
 def test_exemplos_do_contrato_sao_aceitos_pelos_modelos(contrato):
-    MLPrediction.model_validate(contrato["exemplos"]["flows.predictions"])
-    RuleAlert.model_validate(contrato["exemplos"]["suricata.alerts"])
+    MLPrediction.model_validate(contrato["exemplos"]["ids:ml_predictions"])
+    SuricataAlert.model_validate(contrato["exemplos"]["ids:suricata_alerts"])
 
 
 def test_nomes_dos_streams_e_limiar_padrao_batem_com_o_codigo(contrato):
@@ -35,7 +35,10 @@ def test_nomes_dos_streams_e_limiar_padrao_batem_com_o_codigo(contrato):
 
 
 def test_campos_obrigatorios_do_contrato_batem_com_os_modelos(contrato):
-    for nome, modelo in (("MLPrediction", MLPrediction), ("RuleAlert", RuleAlert)):
+    for nome, modelo in (
+        ("MLPrediction", MLPrediction),
+        ("SuricataAlert", SuricataAlert),
+    ):
         obrigatorios = {
             c
             for c, d in contrato["schemas"][nome]["campos"].items()

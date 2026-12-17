@@ -8,32 +8,54 @@ Tasks relacionadas: IDS 20.
 
 Consome dois Redis Streams com um grupo de consumidores (`alerts`):
 
-| Stream (padrão)     | Quem publica        | Regra aplicada                                   |
-|---------------------|---------------------|--------------------------------------------------|
-| `suricata.alerts`   | Suricata (IDS 18)   | Todo alerta de regra é gravado (`source=suricata`) |
-| `flows.predictions` | Inferência (IDS 17) | Grava só se `score >= ALERT_THRESHOLD` (`source=ml`) |
+| Stream (padrão)       | Quem publica               | Regra aplicada                                       | Contrato |
+|-----------------------|----------------------------|------------------------------------------------------|----------|
+| `ids:suricata_alerts` | capture / Suricata (IDS 16 e 18) | Todo alerta de regra é gravado (`source=suricata`) | confirmado (decisão de 16/12) |
+| `ids:ml_predictions`  | Inferência (IDS 17)        | Grava só se `score >= ALERT_THRESHOLD` (`source=ml`); `score` é a probabilidade de ataque (0 a 1) | confirmado (Paulo, 16/12) |
 
-Cada alerta gravado em `alerts` tem a **origem** (`source`), o **fluxo** (`flow_id`, compartilhado entre
-regra e ML quando a 5-tupla + início coincidem) e, nos de ML, a **versão do modelo**
-(`model_version_id` → `model_versions`) e o `score`.
+O stream `ids:flows` (features) **não** é lido por este serviço; ele alimenta a inferência.
 
-O banco recusa alerta `ml` sem modelo e score (`alerts_ml_requires_model`).
+Cada alerta gravado em `alerts` tem a **origem** (`source`), o **fluxo** (`flow_id`) e, nos de ML, a
+**versão do modelo** (`model_version_id` → `model_versions`) e o `score`. O banco recusa alerta `ml` sem
+modelo e score (`alerts_ml_requires_model`).
+
+### Como o fluxo é identificado
+
+1. Com `flow_id` (do Suricata): ele é a chave (`flows.external_flow_id`); regra e ML com o mesmo
+   `flow_id` compartilham **uma** linha em `flows`.
+2. Sem `flow_id` (hoje é o caso das predições de ML, que chegam com `flow_id` vazio): reaproveita o fluxo
+   mais recente com a **mesma 5-tupla** criado nos últimos `FLOW_MATCH_WINDOW_S` segundos (padrão 600).
+   Se um alerta com `flow_id` chega depois, ele adota essa linha em vez de duplicar o fluxo.
+3. Sem 5-tupla completa, nada é ligado: o alerta é gravado num fluxo próprio.
+
+O item 2 é um contorno (heurística): pode ligar fluxos diferentes que reutilizam a mesma 5-tupla na
+janela. O correto é o capture publicar o `flow_id` e a inferência repassá-lo (P12 no contrato).
 
 ## Contrato das mensagens
 
-Cada mensagem do stream tem um único campo `payload` com JSON (ver `alerts_service/models.py`).
-**Este contrato precisa ser confirmado com quem faz o IDS 17 e o IDS 18.**
+Cada mensagem do stream tem um único campo `payload` com JSON (ver `alerts_service/models.py` e
+`docs/contracts/alerts_contract_v0.yaml`).
 
 ```json
-// flows.predictions
-{"flow": {"src_ip": "10.0.0.1", "src_port": 4444, "dst_ip": "10.0.0.2", "dst_port": 80,
-          "protocol": "tcp", "started_at": "2026-12-14T10:00:00+00:00"},
- "score": 0.93, "model_name": "random_forest", "model_version": "3", "label": "DoS"}
+// ids:suricata_alerts (confirmado; o contrato da IDS 16, redis_streams_v1.md, ainda não está publicado)
+{"flow_id": "1234567890123456", "timestamp": "2026-12-16T14:00:00.123456+0000",
+ "src_ip": "192.168.56.101", "src_port": 54321, "dst_ip": "192.168.56.102", "dst_port": 80,
+ "proto": "TCP", "service": "http", "signature_id": 2001219,
+ "signature": "ET SCAN Potential SSH Scan", "category": "Attempted Information Leak",
+ "severity": 2, "action": "allowed"}
 
-// suricata.alerts
-{"flow": { ...mesmo formato... },
- "signature": "ET SCAN Nmap", "sid": 2009582, "severity": "high", "occurred_at": "..."}
+// ids:ml_predictions (confirmado; campos planos dentro de payload)
+{"flow_id": "", "src_ip": "192.168.56.101", "src_port": 54321, "dst_ip": "192.168.56.102",
+ "dst_port": 80, "proto": "TCP", "prediction": 1, "score": 1.0,
+ "model_name": "ids-rf", "model_version": "1"}
 ```
+
+Mapeamento do alerta de ML: `prediction` vai para `alerts.metadata`; a mensagem não traz rótulo nem horário,
+então `signature` fica vazia e `occurred_at` é o horário de gravação.
+
+Mapeamento do alerta de regra: `signature` → `alerts.signature`, `category` → `alerts.description`,
+`severity` (inteiro) → `alerts.severity` como texto, `timestamp` → `alerts.occurred_at`;
+`signature_id`, `category`, `action` e `service` ficam em `alerts.metadata`.
 
 ## Garantias
 
@@ -46,7 +68,7 @@ Cada mensagem do stream tem um único campo `payload` com JSON (ver `alerts_serv
 ## Configuração (variáveis de ambiente)
 
 `REDIS_URL`, `DATABASE_URL`, `RULE_STREAM`, `ML_STREAM`, `DEAD_STREAM`, `ALERTS_GROUP`,
-`ALERTS_CONSUMER`, `ALERT_THRESHOLD` (0 a 1, padrão `0.5`), `BLOCK_MS`, `BATCH_SIZE`.
+`ALERTS_CONSUMER`, `ALERT_THRESHOLD` (0 a 1, padrão `0.5`), `FLOW_MATCH_WINDOW_S`, `BLOCK_MS`, `BATCH_SIZE`.
 
 ## Rodar
 
@@ -61,8 +83,8 @@ docker compose --profile alerts up --build alerts
 Enviar mensagens de teste:
 
 ```bash
-docker compose exec redis redis-cli XADD flows.predictions '*' payload \
-  '{"flow":{"src_ip":"10.0.0.1","src_port":4444,"dst_ip":"10.0.0.2","dst_port":80,"protocol":"tcp"},"score":0.93,"model_name":"rf","model_version":"3"}'
+docker compose exec redis redis-cli XADD ids:ml_predictions '*' payload \
+  '{"flow_id":"","src_ip":"192.168.56.101","src_port":54321,"dst_ip":"192.168.56.102","dst_port":80,"proto":"TCP","prediction":1,"score":0.93,"model_name":"ids-rf","model_version":"1"}'
 docker compose exec postgres psql -U ids -d ids -c "SELECT id, source, score, flow_id, model_version_id FROM alerts"
 ```
 

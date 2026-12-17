@@ -11,7 +11,7 @@ import redis
 
 from . import decision, repository
 from .config import Settings
-from .models import MLPrediction, RuleAlert, ValidationError
+from .models import MLPrediction, SuricataAlert, ValidationError
 
 log = logging.getLogger("alerts")
 
@@ -39,7 +39,7 @@ def handle_message(
     """
     payload = json.loads(fields["payload"])
     if stream == s.rule_stream:
-        draft = decision.from_rule(RuleAlert.model_validate(payload))
+        draft = decision.from_rule(SuricataAlert.model_validate(payload))
     elif stream == s.ml_stream:
         draft = decision.from_prediction(
             MLPrediction.model_validate(payload), s.threshold
@@ -50,7 +50,8 @@ def handle_message(
         raise ValueError(f"stream desconhecido: {stream}")
     return (
         "saved"
-        if repository.save_alert(conn, draft, message_id) is not None
+        if repository.save_alert(conn, draft, message_id, s.flow_match_window_s)
+        is not None
         else "duplicate"
     )
 

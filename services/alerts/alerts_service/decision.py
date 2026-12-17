@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from .models import FlowRef, MLPrediction, RuleAlert
+from .models import FlowRef, MLPrediction, SuricataAlert
 
 
 @dataclass(frozen=True)
@@ -24,16 +24,22 @@ class AlertDraft:
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
-def from_rule(alert: RuleAlert) -> AlertDraft:
+def from_rule(alert: SuricataAlert) -> AlertDraft:
     """Alerta de regra ja e uma deteccao: nao passa por limiar."""
+    meta = {
+        "sid": alert.signature_id,
+        "category": alert.category,
+        "action": alert.action,
+        "service": alert.service,
+    }
     return AlertDraft(
         source="suricata",
-        flow=alert.flow,
+        flow=alert.flow(),
         signature=alert.signature,
-        description=alert.description,
-        severity=alert.severity,
-        occurred_at=alert.occurred_at,
-        metadata={"sid": alert.sid} if alert.sid is not None else {},
+        description=alert.category,
+        severity=None if alert.severity is None else str(alert.severity),
+        occurred_at=alert.timestamp,
+        metadata={k: v for k, v in meta.items() if v is not None},
     )
 
 
@@ -43,13 +49,12 @@ def from_prediction(pred: MLPrediction, threshold: float) -> AlertDraft | None:
         return None
     return AlertDraft(
         source="ml",
-        flow=pred.flow,
-        signature=pred.label,
+        flow=pred.flow(),
         description=f"Score {pred.score:.4f} >= limiar {threshold}",
-        occurred_at=pred.flow.started_at,
+        occurred_at=pred.started_at,
         score=pred.score,
         model_name=pred.model_name,
         model_version=pred.model_version,
         artifact_path=pred.artifact_path,
-        metadata={"threshold": threshold},
+        metadata={"threshold": threshold, "prediction": pred.prediction},
     )

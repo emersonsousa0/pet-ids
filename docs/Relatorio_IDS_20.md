@@ -5,6 +5,49 @@
 - **Responsável no Jira:** Júlio Leandro. **Tamanho:** G (5 pontos). **MoSCoW:** Must.
 - **Data:** 2026-12-14. **Status deste trabalho:** implementado e testado localmente; contrato com as outras tasks ainda em rascunho.
 
+## Atualização de 2026-12-16: contrato dos streams confirmado
+
+O grupo confirmou os streams de captura e de regras (documento `redis_streams_v1.md` da IDS 16, que ainda não
+está publicado no GitHub; o contrato da IDS 20 descreve os campos que o serviço consome): `ids:flows` (features) e `ids:suricata_alerts` (alertas do Suricata), ambos com campo `payload`
+em JSON. O serviço foi adaptado:
+
+- `RULE_STREAM` passou a `ids:suricata_alerts`, com o payload plano do contrato (`signature_id`, `category`,
+  `severity` inteiro, `action` e outros). A severidade é gravada como texto; categoria vai para `description`.
+- O `flow_id` do Suricata virou a chave do fluxo (`flows.external_flow_id`, único quando não nulo): regra,
+  features e ML do mesmo `flow_id` compartilham uma linha. O índice de 5-tupla passou a ser parcial (só
+  fluxos sem `flow_id`). A migração 002 foi ajustada e testada no caminho de atualização a partir da versão antiga.
+- **Ainda não confirmado:** o stream e o payload das predições de ML (IDS 17). O nome `ids:predictions` é
+  proposta minha, seguindo o prefixo `ids:`. A predição precisa repassar o `flow_id`.
+- O `ids:flows` não é lido por este serviço (é a entrada da inferência). Quem grava essas features em
+  `flows` ainda está em aberto (P3).
+- Testes: **24 passam** (12 sem banco e 12 com PostgreSQL real), incluindo correlação por `flow_id`, fluxos
+  diferentes com a mesma 5-tupla e payload exato do contrato. Execução ponta a ponta com Redis e PostgreSQL
+  reais repetida com o novo formato.
+- Os itens 1, 3 e 4 da seção 4 (nomes dos streams, quem cria o fluxo e a chave do fluxo) foram atualizados
+  por esta decisão; a lista vigente de pendências está em `docs/contracts/alerts_contract_v0.yaml` (pendências abertas: P3, P7, P8, P9, P10, P12 e P13).
+  O `capture_stream.py` publicado na branch da IDS 16 já segue a versão escolhida do `ids:flows` (campos
+  soltos, sem `payload` e sem `flow_id`); por isso a pendência P12 (publicar o `flow_id`) continua aberta.
+
+## Atualização 2 de 2026-12-16: texto da IDS 17 (predições de ML)
+
+O Paulo enviou o formato final do stream de predições. O que mudou no serviço:
+
+- Stream de ML: `ids:ml_predictions` (antes `ids:predictions`, que era palpite meu), campos **planos** dentro
+  de `payload`: 5-tupla, `proto`, `prediction`, `score`, `model_name`, `model_version`. O `prediction` é
+  guardado em `alerts.metadata`; não há rótulo nem horário na mensagem.
+- O `flow_id` da predição vem **vazio**, e o `ids:flows` descrito nesse texto também não tem `flow_id`. A
+  correlação por `flow_id` só funciona para alertas de regra; para o ML o serviço usa um contorno: liga pela
+  5-tupla ao fluxo mais recente na janela `FLOW_MATCH_WINDOW_S` (padrão 600 s), nos dois sentidos de chegada.
+  É uma heurística (P12): o correto é o capture publicar o `flow_id` e a inferência repassá-lo.
+- O texto novo descreve `ids:flows` como campos soltos, sem `payload`, o que contradiz a descrição anterior
+  (payload JSON com `flow_id`) e não cita `ids:suricata_alerts`. O contrato registra a decisão (P11 resolvida). O serviço `alerts` não lê `ids:flows`, então isso não o afeta diretamente.
+- **Semântica do `score` (decidida):** é a probabilidade de ataque (0 a 1). A regra `score >= limiar` está
+  correta; `score` fora de 0 a 1 é tratado como mensagem inválida (vai para `alerts.dead`).
+- **`ids:flows` e `ids:suricata_alerts` (decididos):** vale a segunda versão do `ids:flows` (campos soltos, sem
+  `flow_id`) e o `ids:suricata_alerts` é mantido como na primeira descrição, mesmo sem constar no texto da IDS 17.
+- Testes: **30 passam** (13 sem banco e 17 com PostgreSQL real), incluindo o payload exato do Paulo, ML antes
+  e depois do alerta de regra, 5-tupla diferente e fluxo fora da janela.
+
 ## 1. Objetivo e critério de aceitação
 
 Critério de aceitação registrado na task:
@@ -73,7 +116,7 @@ A lista completa de pendências, com a pessoa responsável por confirmar cada um
 
 Ambiente: PostgreSQL 16 e Redis instalados no ambiente de desenvolvimento (sem Docker), Python 3.12.
 
-- **Testes:** 18 passam (10 sem banco e 8 que usam PostgreSQL real). Sem `TEST_DATABASE_URL`, os 8 com banco são pulados.
+- **Testes:** 18 passaram na primeira versão (10 sem banco e 8 com PostgreSQL real); 24 após a atualização acima. Sem `TEST_DATABASE_URL`, os 8 com banco são pulados.
   - Limiar: abaixo (0,49), no limite (0,5) e acima; alerta de regra não passa por limiar; limiar fora de 0–1 é recusado.
   - Critério de aceitação: ML e regra gravados com origem, fluxo e versão do modelo; ambos compartilham uma única linha em `flows`.
   - Idempotência, mensagem inválida no dead-letter, erro de banco (mensagem fica pendente e é recuperada), pendente de outro consumidor, nova versão de modelo gera nova linha, banco recusa alerta de ML sem modelo.

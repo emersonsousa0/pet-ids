@@ -8,6 +8,10 @@ ALTER TABLE alerts
         REFERENCES model_versions(id) ON DELETE SET NULL,
     ADD COLUMN IF NOT EXISTS stream_message_id TEXT;
 
+-- flow_id do Suricata (eve.json): chave exata que liga alerta de regra, features e predicao de ML.
+ALTER TABLE flows
+    ADD COLUMN IF NOT EXISTS external_flow_id TEXT;
+
 -- Alerta de ML sempre diz qual modelo e qual score o gerou.
 DO $$
 BEGIN
@@ -24,10 +28,19 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_alerts_source_stream_message
     ON alerts (source, stream_message_id)
     WHERE stream_message_id IS NOT NULL;
 
--- Um fluxo (5-tupla + inicio) vira uma unica linha, compartilhada por regra e ML.
+-- Com flow_id, o fluxo e identificado por ele (regra, features e ML compartilham a mesma linha).
+CREATE UNIQUE INDEX IF NOT EXISTS ux_flows_external_flow_id
+    ON flows (external_flow_id)
+    WHERE external_flow_id IS NOT NULL;
+
+-- (Recria o indice caso uma versao anterior desta migracao ja tenha sido aplicada.)
+DROP INDEX IF EXISTS ux_flows_tuple;
+
+-- Sem flow_id, cai-se na 5-tupla + inicio. Parcial para nao conflitar com fluxos que tem flow_id.
 CREATE UNIQUE INDEX IF NOT EXISTS ux_flows_tuple
     ON flows (src_ip, src_port, dst_ip, dst_port, protocol, started_at)
-    NULLS NOT DISTINCT;
+    NULLS NOT DISTINCT
+    WHERE external_flow_id IS NULL;
 
 CREATE INDEX IF NOT EXISTS idx_alerts_model_version_id
     ON alerts (model_version_id);
