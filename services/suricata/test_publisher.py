@@ -1,4 +1,3 @@
-
 """Testes unitários do publicador de alertas do Suricata."""
 
 import json
@@ -38,6 +37,7 @@ class TestSuricataPublisher(unittest.TestCase):
             "dest_ip": "192.168.1.20",
             "dest_port": 80,
             "proto": "TCP",
+            "app_proto": "http",
             "alert": {
                 "signature_id": 1001,
                 "signature": "ET MALWARE Test Alert",
@@ -51,10 +51,20 @@ class TestSuricataPublisher(unittest.TestCase):
         payload = transform_alert(self.alert_event)
 
         self.assertIsNotNone(payload)
-        self.assertEqual(payload["source"], "suricata")
+        self.assertNotIn("source", payload)
+        self.assertEqual(payload["service"], "http")
         self.assertEqual(payload["signature"], "ET MALWARE Test Alert")
         self.assertEqual(payload["src_ip"], "192.168.1.10")
         self.assertEqual(payload["dst_port"], 80)
+
+    def test_transform_alert_without_app_proto(self):
+        event = self.alert_event.copy()
+        event.pop("app_proto")
+
+        payload = transform_alert(event)
+
+        self.assertIsNotNone(payload)
+        self.assertIsNone(payload["service"])
 
     def test_ignore_non_alert_event(self):
         event = {"event_type": "flow"}
@@ -73,7 +83,8 @@ class TestSuricataPublisher(unittest.TestCase):
         self.assertEqual(stream, "ids:suricata_alerts")
 
         payload = json.loads(fields["payload"])
-        self.assertEqual(payload["source"], "suricata")
+        self.assertNotIn("source", payload)
+        self.assertEqual(payload["service"], "http")
         self.assertEqual(payload["signature"], "ET MALWARE Test Alert")
 
     def test_process_eve_file(self):

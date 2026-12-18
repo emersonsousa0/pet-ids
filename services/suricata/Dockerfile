@@ -17,7 +17,7 @@ RUN chmod 0755 /usr/local/bin/ids-suricata \
     && mkdir -p /pcaps /saida
 
 RUN dnf install -y python3-pip \
-    && python3 -m pip install --no-cache-dir redis \
+    && python3 -m pip install --no-cache-dir redis==5.2.1 \
     && dnf clean all
 
 ENTRYPOINT ["/usr/local/bin/ids-suricata"]

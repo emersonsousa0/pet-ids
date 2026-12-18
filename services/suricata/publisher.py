@@ -1,4 +1,3 @@
-
 """Publica alertas do Suricata no Redis Streams."""
 
 from __future__ import annotations
@@ -29,7 +28,6 @@ def transform_alert(event: dict[str, Any]) -> dict[str, Any] | None:
     alert = event.get("alert") or {}
 
     return {
-        "source": "suricata",
         "flow_id": str(event.get("flow_id") or ""),
         "timestamp": str(event.get("timestamp") or ""),
         "src_ip": str(event.get("src_ip") or ""),
@@ -37,6 +35,7 @@ def transform_alert(event: dict[str, Any]) -> dict[str, Any] | None:
         "dst_ip": str(event.get("dest_ip") or event.get("dst_ip") or ""),
         "dst_port": int(event.get("dest_port") or event.get("dst_port") or 0),
         "proto": str(event.get("proto") or "unknown").upper(),
+        "service": event.get("app_proto"),
         "signature_id": int(alert.get("signature_id") or 0),
         "signature": str(alert.get("signature") or ""),
         "category": str(alert.get("category") or ""),
