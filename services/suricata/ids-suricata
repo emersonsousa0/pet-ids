@@ -163,6 +163,12 @@ cmd_pcap() {
         --perfil "${REDE_PERFIL}" \
         --saida "${destino}"
 
+    echo
+    echo "Publicando alertas no Redis Streams..."
+    python3 "${APP}/publisher.py" \
+        --eve-file "${destino}/eve.json" \
+        --redis-url "${REDIS_URL:-redis://redis:6379/0}"
+
     ajustar_dono "${destino}"
     echo
     echo "Saida em data/suricata/${nome}/: eve.json, fast.log, execucao.json, cobertura_pareto.{json,md}"
