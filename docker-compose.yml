@@ -41,6 +41,31 @@ services:
       - ./captures:/captures
     working_dir: /app
 
+  # Adiciona o serviço capture conectado ao redis (condition: service_healthy) 
+  # e montando ./data/pcap:/data/pcap (e ./captures:/captures se quiser usar CSV_OUTPUT opcionalmente):
+  capture:
+    build:
+      context: .
+      dockerfile: services/capture/Dockerfile
+    depends_on:
+      redis:
+        condition: service_healthy
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      CAPTURE_MODE: ${CAPTURE_MODE:-pcap}
+      PCAP_PATH: ${PCAP_PATH:-/data/pcap/sintetico_pareto.pcap}
+      IFACE: ${IFACE:-eth0}
+      SURICATA_LOG_DIR: /var/log/suricata
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      REDIS_STREAM: ${REDIS_STREAM:-ids:flows}
+      REDIS_MAXLEN: ${REDIS_MAXLEN:-10000}
+      CSV_OUTPUT: ${CSV_OUTPUT:-}
+    volumes:
+      - ./data/pcap:/data/pcap:ro
+      - ./captures:/captures
+
   # IDS 14: Suricata 8.0.3 + ET Open lendo PCAP (execucao sob demanda, fora do `make up`).
   # Ex.: docker compose run --rm suricata pcap sintetico_pareto.pcap
   suricata:
@@ -49,15 +74,36 @@ services:
       dockerfile: services/suricata/Dockerfile
     image: pet-ids/suricata:8.0.3
     profiles: ["suricata"]
+    depends_on:
+      redis:
+        condition: service_healthy
     environment:
       ET_OPEN_URL: ${ET_OPEN_URL:-https://rules.emergingthreats.net/open/suricata-8.0.3/emerging.rules.tar.gz}
       REDE_PERFIL: ${REDE_PERFIL:-padrao}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       HOST_UID: ${HOST_UID:-}
       HOST_GID: ${HOST_GID:-}
     volumes:
       - suricata-regras:/var/lib/suricata
       - ./data/pcap:/pcaps
       - ./data/suricata:/saida
+
+  # IDS 20: une alertas de regra (Suricata) e ML. Execucao: docker compose --profile alerts up alerts
+  alerts:
+    build:
+      context: .
+      dockerfile: services/alerts/Dockerfile
+    profiles: ["alerts"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ids}:${POSTGRES_PASSWORD:-ids_dev}@postgres:5432/${POSTGRES_DB:-ids}
+      REDIS_URL: redis://redis:6379/0
+      ALERT_THRESHOLD: ${ALERT_THRESHOLD:-0.5}
+    restart: unless-stopped
 
   tools:
     image: ghcr.io/astral-sh/ruff:0.8.6

@@ -1,7 +1,8 @@
 # services/suricata/
 
 Suricata em contêiner lendo PCAP com regras ET Open; gera `eve.json` com alertas e a
-lista de quais ataques do ranking 80/20 (IDS 6) as regras cobrem e quais não.
+lista de quais ataques do ranking 80/20 (IDS 6) as regras cobrem e quais não. Os
+alertas também são publicados no Redis Streams (`ids:suricata_alerts`).
 
 Tasks relacionadas: IDS 14, 18.
 
@@ -59,6 +60,88 @@ diretórios ficam fora do Git). Se as regras ainda não foram instaladas, o subc
 
 O mesmo `eve.json` alimenta as regras (eventos `alert`) e as colunas do modelo
 (eventos `flow`, usados pelo conversor da IDS 12).
+
+## Publicação dos alertas no Redis Streams (IDS 18)
+
+No fim do subcomando `pcap`, o `publisher.py` lê o `eve.json` e publica cada evento
+`alert` no stream `ids:suricata_alerts`, consumido pelo serviço `alerts` (IDS 20). Os
+outros eventos (`flow`, `http`, `stats`…) não são publicados.
+
+- **Quando publica:** sempre que `REDIS_URL` está definida. No `docker-compose.yml` o
+  padrão é `redis://redis:6379/0`, e o `docker compose run suricata` sobe o Redis antes
+  (`depends_on` com healthcheck).
+- **Sem publicar:** `docker compose run --rm -e REDIS_URL= suricata pcap meu_arquivo.pcap`.
+  O script avisa "REDIS_URL nao configurada" e segue.
+- **Se o Redis falhar:** o script imprime o erro e o aviso "falha ao publicar no Redis;
+  a saida local foi mantida", e a execução termina com código 0. O `eve.json` e os
+  demais arquivos continuam em `data/suricata/<nome>/`.
+- **Saída:** uma linha com a contagem, por exemplo `{"alerts": 1517, "ignored": 4665}`.
+  `ignored` soma os eventos que não são `alert` e as linhas com JSON inválido.
+
+### Formato da mensagem
+
+Cada `XADD` tem um único campo, `payload`, com um JSON UTF-8 de 13 campos planos. A
+definição completa, com tipo, origem no `eve.json` e valor quando o campo falta, está em
+[`docs/contracts/redis_streams_v1.md`](../../docs/contracts/redis_streams_v1.md).
+
+```json
+{"flow_id": "1234567890123456", "timestamp": "2026-12-16T14:00:00.123456+0000",
+ "src_ip": "192.168.56.101", "src_port": 54321, "dst_ip": "192.168.56.102", "dst_port": 80,
+ "proto": "TCP", "service": "http", "signature_id": 2001219,
+ "signature": "ET SCAN Potential SSH Scan", "category": "Attempted Information Leak",
+ "severity": 2, "action": "allowed"}
+```
+
+Na prática: `service` vem `null` na maioria dos alertas (só é preenchido quando o
+Suricata já identificou o protocolo de aplicação); alertas ICMP vão com portas `0`.
+
+### Publicar um `eve.json` que já existe
+
+```bash
+docker compose run --rm -T --entrypoint python3 suricata /opt/ids/publisher.py \
+    --eve-file /saida/sintetico_pareto-laboratorio/eve.json
+```
+
+O publicador não guarda estado: rodar de novo sobre o mesmo `eve.json` (ou reprocessar
+o mesmo PCAP) publica os mesmos alertas outra vez.
+
+### Conferir o que chegou no Redis
+
+```bash
+docker compose exec redis redis-cli XLEN ids:suricata_alerts           # total de mensagens
+docker compose exec redis redis-cli XRANGE ids:suricata_alerts - + COUNT 2
+docker compose exec redis redis-cli XREVRANGE ids:suricata_alerts + - COUNT 1
+```
+
+Logo após uma execução, o aumento do `XLEN` tem que ser igual ao número de alertas do
+`eve.json` (`eventos_por_tipo.alert` no `execucao.json`).
+
+### Testes
+
+| Arquivo | O que cobre | Precisa de Redis |
+|---|---|---|
+| `test_publisher.py` | conversão básica, publicação e leitura do `eve.json` | não |
+| `test_publisher_bordas.py` | payload contra o contrato (chaves, ordem, tipos), ICMP sem porta, campos ausentes, JSON inválido, UTF-8, reprocessamento, `main()` com Redis fora | não |
+| `test_integracao_redis.py` | XLEN = alertas do `eve.json`, mensagens no contrato, ordem, reprocessamento, Redis inacessível e, com Python 3.11+ e `services/alerts` presente, validação com o `SuricataAlert` da IDS 20 | sim (pula sem `REDIS_URL`) |
+
+O teste de integração usa um stream próprio (`ids:teste:suricata_alerts:<uuid>`) e o
+apaga no fim. Ele lê o `eve.json` de `IDS18_EVE`, se definido, ou o do PCAP sintético no
+perfil laboratório; se nenhum existir, gera um pequeno.
+
+```bash
+make suricata-test
+```
+
+Windows (PowerShell) sem make:
+
+```powershell
+docker compose run --rm -T -v "${PWD}:/repo" -w /repo -e PYTHONDONTWRITEBYTECODE=1 `
+    --entrypoint python3 suricata -m unittest -v services.suricata.test_publisher `
+    services.suricata.test_publisher_bordas services.suricata.test_integracao_redis
+```
+
+Só os testes sem Redis, com qualquer Python 3.9+ na raiz do repositório:
+`python -m unittest services.suricata.test_publisher services.suricata.test_publisher_bordas`.
 
 ## Cobertura do ranking 80/20
 
