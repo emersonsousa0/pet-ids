@@ -1,0 +1,199 @@
+# Contrato do servico alerts v0 — PET/IDS 20
+# Une alertas de regra (Suricata) e de ML, aplica o limiar e grava no PostgreSQL.
+#
+# STATUS: draft. Decisoes de 2026-12-16 (confirmadas por quem coordena a integracao):
+#   - ids:ml_predictions: formato do Paulo (IDS 17), campos planos; score = probabilidade de ataque.
+#   - ids:suricata_alerts: mantido como na primeira descricao (payload JSON com flow_id), mesmo nao
+#     aparecendo no texto mais recente do Paulo.
+#   - ids:flows: vale a segunda versao (campos soltos, sem payload e sem flow_id); o alerts nao o le.
+# Este contrato e autossuficiente: descreve os campos que o servico consome. O documento da IDS 16
+# (docs/contracts/redis_streams_v1.md) ainda nao esta publicado no GitHub; sera referenciado quando
+# entrar com o PR do capture (#34).
+# Implementacao de referencia: services/alerts/alerts_service/ (models.py valida os exemplos
+# abaixo; ver tests/test_contract.py).
+#
+# status_de_cada_item: proposta | confirmado | decidido
+version: v0
+status: draft
+data: '2026-12-16 (revisao 2)'
+task: IDS 20 (SCRUM-33)
+responsavel_jira: Julio Leandro
+fonte_externa: 'docs/contracts/redis_streams_v1.md (IDS 16, ainda nao publicado; citar apos o PR #34)'
+depende_de:
+  - task: IDS 16 (SCRUM-29)
+    quem: Darlan Lopes
+    assunto: servico capture publica ids:flows
+  - task: IDS 17 (SCRUM-30)
+    quem: Paulo Fernandes de Oliveira Filho
+    assunto: inferencia publica predicoes
+  - task: IDS 18 (SCRUM-31)
+    quem: Erik Lima
+    assunto: alertas do Suricata em ids:suricata_alerts
+  - task: IDS 19 (SCRUM-32)
+    quem: Emerson Sousa
+    assunto: esquema do PostgreSQL e migracoes
+
+transporte:
+  tecnologia: Redis Streams (redis:6379)
+  grupo_de_consumidores: alerts
+  formato_da_mensagem: 'um unico campo "payload" com JSON (UTF-8)'
+  status: confirmado (decisoes de 2026-12-16)
+  entrega: ao-menos-uma-vez; o servico confirma (XACK) so depois do commit no banco
+
+streams:
+  entrada_regras:
+    nome: ids:suricata_alerts
+    publicado_por: IDS 16/18
+    status: confirmado (decisao de 2026-12-16; o texto mais recente da IDS 17 nao o cita)
+    schema: SuricataAlert
+  entrada_ml:
+    nome: ids:ml_predictions
+    publicado_por: IDS 17 (inference)
+    status: confirmado (texto do Paulo, 2026-12-16)
+    schema: MLPrediction
+  features_nao_consumido:
+    nome: ids:flows
+    publicado_por: IDS 16 (capture, PR #34)
+    status: 'confirmado (segunda versao, com campos soltos no XADD, sem chave payload e sem flow_id)'
+    colunas: [src_ip, src_port, dst_ip, dst_port, proto, stime, ltime, dur, state, service, sbytes, dbytes, spkts, dpkts, sload, dload, smeansz, dmeansz, is_sm_ips_ports, Label]
+    observacao: entrada da inferencia (features); o servico alerts NAO le este stream
+  saida_mensagens_invalidas:
+    nome: alerts.dead
+    publicado_por: servico alerts
+    campos: [stream, id, error, payload]
+    status: decidido (interno ao servico)
+
+chave_do_fluxo:
+  prioridade: 1) flow_id (texto) > 2) 5-tupla recente > 3) novo fluxo
+  flow_id: identifica o fluxo; regra e ML com o mesmo flow_id compartilham a linha (flows.external_flow_id, unico quando nao nulo)
+  sem_flow_id: reaproveita o fluxo mais recente com a mesma 5-tupla (src_ip, src_port, dst_ip, dst_port, protocol) criado na janela FLOW_MATCH_WINDOW_S (padrao 600 s); nada e ligado sem 5-tupla completa
+  mensagem_com_flow_id_chegando_depois: adota a linha criada antes sem flow_id (mesma 5-tupla, na janela)
+  limite: heuristica; pode ligar fluxos distintos que reutilizam a mesma 5-tupla dentro da janela
+  status: decidido como contorno; o correto e o capture publicar flow_id e a inferencia repassa-lo (P12)
+
+schemas:
+  FlowRef:
+    descricao: Identificacao do fluxo (base de MLPrediction). Aceita os nomes do banco (protocol, started_at) e os do ids:flows (proto, stime, ltime com epoch em segundos); "" vira nulo.
+    campos:
+      flow_id: {tipo: string (aceita inteiro), coluna: flows.external_flow_id}
+      src_ip: {tipo: string (IP), coluna: flows.src_ip}
+      src_port: {tipo: int 0-65535, coluna: flows.src_port}
+      dst_ip: {tipo: string (IP), coluna: flows.dst_ip}
+      dst_port: {tipo: int 0-65535, coluna: flows.dst_port}
+      protocol: {tipo: string (alias proto), coluna: flows.protocol}
+      started_at: {tipo: ISO-8601 ou epoch (alias stime), coluna: flows.started_at}
+      ended_at: {tipo: ISO-8601 ou epoch (alias ltime), coluna: flows.ended_at}
+  MLPrediction:
+    descricao: 'Campos planos (como no texto do Paulo). Aceita tambem os nomes de ids:flows (stime, ltime); "" vira nulo.'
+    campos:
+      flow_id: {tipo: string, obrigatorio: false, coluna: flows.external_flow_id, observacao: 'hoje vem vazio'}
+      src_ip: {tipo: string (IP), obrigatorio: false, coluna: flows.src_ip}
+      src_port: {tipo: int 0-65535, obrigatorio: false, coluna: flows.src_port}
+      dst_ip: {tipo: string (IP), obrigatorio: false, coluna: flows.dst_ip}
+      dst_port: {tipo: int 0-65535, obrigatorio: false, coluna: flows.dst_port}
+      proto: {tipo: string, obrigatorio: false, coluna: flows.protocol}
+      prediction: {tipo: int, obrigatorio: false, coluna: alerts.metadata.prediction}
+      score: {tipo: 'float 0 a 1 (probabilidade de ataque)', obrigatorio: true, coluna: alerts.score}
+      model_name: {tipo: string nao vazia, obrigatorio: true, coluna: model_versions.model_name}
+      model_version: {tipo: string nao vazia, obrigatorio: true, coluna: model_versions.version}
+  SuricataAlert:
+    campos:
+      flow_id: {tipo: string (aceita inteiro), obrigatorio: false, coluna: flows.external_flow_id}
+      timestamp: {tipo: ISO-8601 com fuso (horario do alerta), obrigatorio: false, coluna: alerts.occurred_at, se_ausente: NOW()}
+      src_ip: {tipo: string, obrigatorio: false, coluna: flows.src_ip}
+      src_port: {tipo: int 0-65535, obrigatorio: false, coluna: flows.src_port}
+      dst_ip: {tipo: string, obrigatorio: false, coluna: flows.dst_ip}
+      dst_port: {tipo: int 0-65535, obrigatorio: false, coluna: flows.dst_port}
+      proto: {tipo: string, obrigatorio: false, coluna: flows.protocol}
+      service: {tipo: string, obrigatorio: false, coluna: alerts.metadata.service}
+      signature_id: {tipo: int, obrigatorio: false, coluna: alerts.metadata.sid}
+      signature: {tipo: string nao vazia, obrigatorio: true, coluna: alerts.signature}
+      category: {tipo: string, obrigatorio: false, coluna: 'alerts.description e alerts.metadata.category'}
+      severity: {tipo: int, obrigatorio: false, coluna: 'alerts.severity (gravado como texto, ex. "2")'}
+      action: {tipo: string, obrigatorio: false, coluna: alerts.metadata.action}
+
+regras:
+  alerta_de_regra: grava sempre (source = suricata); nao passa por limiar
+  alerta_de_ml:
+    grava_se: score >= ALERT_THRESHOLD
+    limiar: {variavel: ALERT_THRESHOLD, padrao: 0.5, faixa: '0 a 1', escopo: unico para todos os modelos}
+    abaixo_do_limiar: descartado (nao grava) e confirmado no stream
+    score: probabilidade de ataque, de 0 a 1 (confirmado); fora dessa faixa a mensagem e invalida e vai para alerts.dead
+    status: maior-ou-igual e escopo global (limiar unico) ainda nao validados pelo grupo (P8)
+  mensagem_duplicada: UNIQUE (source, stream_message_id); reprocessar nao duplica
+  mensagem_invalida: vai para alerts.dead e e confirmada
+  erro_de_banco: mensagem fica pendente e e reprocessada (XAUTOCLAIM ao iniciar)
+  integridade: o banco recusa source = ml sem model_version_id e sem score (alerts_ml_requires_model)
+
+migracao:
+  arquivo: services/postgres/migrations/002_alerts_score_model_version.sql
+  acrescenta_em_alerts: [score, model_version_id, stream_message_id]
+  acrescenta_em_flows: [external_flow_id]
+  indices_unicos: [ux_alerts_source_stream_message, ux_flows_external_flow_id, ux_flows_tuple (parcial)]
+  requer: PostgreSQL 15+ (NULLS NOT DISTINCT); compose usa 16
+  status: aguardando alinhamento com IDS 19
+
+exemplos:
+  ids:suricata_alerts:
+    flow_id: '1234567890123456'
+    timestamp: '2026-12-16T14:00:00.123456+0000'
+    src_ip: 192.168.56.101
+    src_port: 54321
+    dst_ip: 192.168.56.102
+    dst_port: 80
+    proto: TCP
+    service: http
+    signature_id: 2001219
+    signature: ET SCAN Potential SSH Scan
+    category: Attempted Information Leak
+    severity: 2
+    action: allowed
+  ids:ml_predictions:
+    flow_id: ''
+    src_ip: 192.168.56.101
+    src_port: 54321
+    dst_ip: 192.168.56.102
+    dst_port: 80
+    proto: TCP
+    prediction: 1
+    score: 1.0
+    model_name: ids-rf
+    model_version: '1'
+
+pendencias_para_confirmar:
+  - id: P3
+    item: 'quem grava as features de ids:flows no banco; o alerts so cria a linha em flows quando recebe alerta ou predicao'
+    quem: 'IDS 16, IDS 17 e IDS 19'
+  - id: P7
+    item: 'severity do Suricata e inteiro (1 a 3), gravado como texto; alerta de ML nao tem severidade nem signature (a mensagem nao traz rotulo). Definir como exibir'
+    quem: 'IDS 18 e grupo'
+  - id: P8
+    item: 'limiar por modelo em vez de unico; maior-ou-igual versus maior'
+    quem: 'grupo'
+  - id: P9
+    item: 'migracao 002 neste PR ou separada; ela acrescenta flows.external_flow_id'
+    quem: 'IDS 19'
+  - id: P10
+    item: 'o flow_id do Suricata pode se repetir entre execucoes ou replays do mesmo PCAP; definir se a chave precisa de um segundo componente'
+    quem: 'IDS 16 e IDS 18'
+  - id: P12
+    item: 'o capture (ids:flows) nao publica flow_id e a predicao vai com flow_id vazio; para liga-los com precisao ao alerta de regra o capture deve publicar o flow_id (vem do eve.json) e a inferencia repassa-lo. Hoje a correlacao usa a 5-tupla na janela FLOW_MATCH_WINDOW_S'
+    quem: 'IDS 16 e IDS 17'
+    impacto: 'sem isso, ligacoes erradas ou fluxos duplicados sao possiveis'
+  - id: P13
+    item: 'a predicao nao traz horario (nem stime/ltime): alerts.occurred_at do alerta de ML e o horario de gravacao'
+    quem: 'IDS 17'
+
+pendencias_resolvidas:
+  - id: P1
+    item: 'stream e payload das predicoes (ids:ml_predictions)'
+    resolvido_por: 'IDS 17'
+  - id: P5
+    item: 'score e a probabilidade de ataque (de 0 a 1); o modelo em producao e o Random Forest (ids-rf)'
+    resolvido_por: 'decisao de 2026-12-16'
+  - id: P6
+    item: 'escala do score: 0 a 1, consequencia de P5'
+    resolvido_por: 'decisao de 2026-12-16'
+  - id: P11
+    item: 'ids:flows segue a segunda versao e ids:suricata_alerts e mantido'
+    resolvido_por: 'decisao de 2026-12-16'

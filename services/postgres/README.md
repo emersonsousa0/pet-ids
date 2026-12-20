@@ -12,6 +12,10 @@ A migração inicial cria:
 - `model_versions`: versões dos modelos e suas métricas.
 - `schema_migrations`: histórico de migrações aplicadas.
 
+A migração `002_alerts_score_model_version` (IDS 20) acrescenta a `alerts` as colunas `score`,
+`model_version_id` e `stream_message_id`, além de índices únicos que evitam duplicar alertas e fluxos.
+Requer PostgreSQL 15 ou superior (a imagem do compose é a 16).
+
 ## Executar PostgreSQL
 
 Na raiz do projeto:
