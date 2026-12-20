@@ -19,11 +19,10 @@ docker compose --profile alerts up -d --build alerts
 sleep 5
 
 echo "==> Publicando mensagens de teste"
-F='{"src_ip":"10.0.0.1","src_port":4444,"dst_ip":"10.0.0.2","dst_port":80,"protocol":"tcp","started_at":"2026-12-14T10:00:00+00:00"}'
-$REDIS XADD flows.predictions '*' payload "{\"flow\":$F,\"score\":0.93,\"model_name\":\"random_forest\",\"model_version\":\"3\",\"label\":\"DoS\"}" >/dev/null
-$REDIS XADD flows.predictions '*' payload "{\"flow\":$F,\"score\":0.40,\"model_name\":\"random_forest\",\"model_version\":\"3\"}" >/dev/null
-$REDIS XADD suricata.alerts   '*' payload "{\"flow\":$F,\"signature\":\"ET SCAN Nmap\",\"sid\":2009582,\"severity\":\"high\"}" >/dev/null
-$REDIS XADD flows.predictions '*' payload "isso nao e json" >/dev/null
+$REDIS XADD ids:ml_predictions '*' payload '{"src_ip":"10.0.0.1","src_port":4444,"dst_ip":"10.0.0.2","dst_port":80,"proto":"TCP","stime":1765706400,"prediction":1,"score":0.93,"model_name":"random_forest","model_version":"3"}' >/dev/null
+$REDIS XADD ids:ml_predictions '*' payload '{"src_ip":"10.0.0.1","src_port":4444,"dst_ip":"10.0.0.2","dst_port":80,"proto":"TCP","stime":1765706400,"prediction":0,"score":0.40,"model_name":"random_forest","model_version":"3"}' >/dev/null
+$REDIS XADD ids:suricata_alerts '*' payload '{"source":"regra","flow_id":"9001","timestamp":"2026-12-14T10:00:00+00:00","src_ip":"10.0.0.1","src_port":4444,"dst_ip":"10.0.0.2","dst_port":80,"proto":"TCP","signature_id":2009582,"signature":"ET SCAN Nmap","category":"Attempted Information Leak","severity":2,"action":"allowed"}' >/dev/null
+$REDIS XADD ids:ml_predictions '*' payload "isso nao e json" >/dev/null
 sleep 4
 
 echo "==> Alertas no banco (mais recentes primeiro)"

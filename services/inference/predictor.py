@@ -56,6 +56,41 @@ def load_model_from_mlflow(model_uri: str, tracking_uri: str | None = None) -> M
     return mlflow.pyfunc.load_model(model_uri)
 
 
+def resolve_model_version(model: Any, fallback: str) -> str:
+    """Extrai a versao/run_id do modelo MLflow quando disponivel."""
+    metadata = getattr(model, "metadata", None)
+    if metadata is not None:
+        for attr in ("model_version", "version", "run_id"):
+            val = getattr(metadata, attr, None)
+            if val:
+                return str(val)
+    return fallback
+
+
+def _extract_prediction_and_score(model: Any, features: dict[str, Any]) -> tuple[int, float]:
+    """Executa inferencia e extrai (classe, probabilidade de ataque)."""
+    proba_fn = getattr(model, "predict_proba", None)
+    if proba_fn is None:
+        sklearn_model = getattr(getattr(model, "_model_impl", None), "sklearn_model", None)
+        proba_fn = getattr(sklearn_model, "predict_proba", None)
+
+    if callable(proba_fn):
+        probas = proba_fn([features])[0]
+        score = float(probas[1]) if len(probas) > 1 else float(probas[0])
+        prediction = int(score >= 0.5)
+        return prediction, score
+
+    preds = model.predict([features])
+    raw_pred = preds[0]
+    if isinstance(raw_pred, (list, tuple)):
+        prediction = int(raw_pred[0])
+        score = float(raw_pred[1]) if len(raw_pred) > 1 else float(prediction)
+        return prediction, score
+
+    prediction = int(raw_pred)
+    return prediction, float(raw_pred)
+
+
 class InferenceWorker:
     """Consome fluxos do Redis Streams, valida com Pydantic e classifica com MLflow."""
 
@@ -111,14 +146,7 @@ class InferenceWorker:
             self.client.xack(self.flows_stream, self.group_name, message_id)
             return None
 
-        preds = self.model.predict([flow.to_feature_dict()])
-        raw_pred = preds[0]
-        if isinstance(raw_pred, (list, tuple)):
-            prediction = int(raw_pred[0])
-            score = float(raw_pred[1]) if len(raw_pred) > 1 else float(prediction)
-        else:
-            prediction = int(raw_pred)
-            score = float(raw_pred)
+        prediction, score = _extract_prediction_and_score(self.model, flow.to_feature_dict())
 
         result = ClassificationResult(
             flow_id=flow.flow_id,
@@ -136,9 +164,32 @@ class InferenceWorker:
         self.client.xack(self.flows_stream, self.group_name, message_id)
         return result
 
+    def reclaim_pending(self, min_idle_ms: int = 60_000, count: int = 50) -> dict[str, int]:
+        """Recupera mensagens pendentes de consumidores inativos via XAUTOCLAIM."""
+        stats = {"classified": 0, "rejected": 0}
+        xautoclaim = getattr(self.client, "xautoclaim", None)
+        if not callable(xautoclaim):
+            return stats
+        res = xautoclaim(
+            self.flows_stream,
+            self.group_name,
+            self.consumer_name,
+            min_idle_ms,
+            start_id="0-0",
+            count=count,
+        )
+        messages = res[1] if isinstance(res, (list, tuple)) and len(res) > 1 else []
+        for message_id, fields in messages:
+            result = self.process_message(message_id, fields)
+            if result is None:
+                stats["rejected"] += 1
+            else:
+                stats["classified"] += 1
+        return stats
+
     def run_once(self, count: int = 50, block_ms: int = 1000) -> dict[str, int]:
         """Le um lote de mensagens do stream e processa cada uma."""
-        stats = {"classified": 0, "rejected": 0}
+        stats = self.reclaim_pending(count=count)
         entries = self.client.xreadgroup(
             self.group_name,
             self.consumer_name,
@@ -173,11 +224,12 @@ def main() -> None:
 
     client = redis.Redis.from_url(args.redis_url, decode_responses=True)
     model = load_model_from_mlflow(args.model_uri, tracking_uri=args.tracking_uri)
+    model_version = resolve_model_version(model, args.model_version)
     worker = InferenceWorker(
         client=client,
         model=model,
         model_name=args.model_name,
-        model_version=args.model_version,
+        model_version=model_version,
     )
     worker.ensure_group()
     while True:
