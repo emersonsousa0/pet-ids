@@ -163,6 +163,17 @@ cmd_pcap() {
         --perfil "${REDE_PERFIL}" \
         --saida "${destino}"
 
+    if [[ -n "${REDIS_URL:-}" ]]; then
+        echo
+        echo "Publicando alertas no Redis Streams..."
+        python3 "${APP}/publisher.py" \
+            --eve-file "${destino}/eve.json" \
+            --redis-url "${REDIS_URL}" \
+            || echo "Aviso: falha ao publicar no Redis; a saida local foi mantida." >&2
+    else
+        echo
+        echo "REDIS_URL nao configurada; publicacao no Redis ignorada."
+    fi
     ajustar_dono "${destino}"
     echo
     echo "Saida em data/suricata/${nome}/: eve.json, fast.log, execucao.json, cobertura_pareto.{json,md}"
