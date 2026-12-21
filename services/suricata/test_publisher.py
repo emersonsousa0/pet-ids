@@ -51,7 +51,7 @@ class TestSuricataPublisher(unittest.TestCase):
         payload = transform_alert(self.alert_event)
 
         self.assertIsNotNone(payload)
-        self.assertNotIn("source", payload)
+        self.assertEqual(payload["source"], "regra")
         self.assertEqual(payload["service"], "http")
         self.assertEqual(payload["signature"], "ET MALWARE Test Alert")
         self.assertEqual(payload["src_ip"], "192.168.1.10")
@@ -83,7 +83,7 @@ class TestSuricataPublisher(unittest.TestCase):
         self.assertEqual(stream, "ids:suricata_alerts")
 
         payload = json.loads(fields["payload"])
-        self.assertNotIn("source", payload)
+        self.assertEqual(payload["source"], "regra")
         self.assertEqual(payload["service"], "http")
         self.assertEqual(payload["signature"], "ET MALWARE Test Alert")
 

@@ -28,6 +28,7 @@ def transform_alert(event: dict[str, Any]) -> dict[str, Any] | None:
     alert = event.get("alert") or {}
 
     return {
+        "source": "regra",
         "flow_id": str(event.get("flow_id") or ""),
         "timestamp": str(event.get("timestamp") or ""),
         "src_ip": str(event.get("src_ip") or ""),
