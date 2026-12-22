@@ -36,7 +36,7 @@ jobs:
         run: python -m compileall -q scripts
 
   testes:
-    name: Testes unitários e mock da integração
+    name: Testes dos scripts, dos serviços e do pipeline (IDS 21)
     runs-on: ubuntu-latest
 
     services:
@@ -69,5 +69,5 @@ jobs:
       - name: Instalar dependências de teste
         run: pip install -r requirements-dev.txt
 
-      - name: Executar testes
+      - name: Testes da pasta tests/ (inclui a integração do PCAP ao banco)
         run: python -m unittest discover -s tests -v
