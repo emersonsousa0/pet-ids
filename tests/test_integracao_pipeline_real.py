@@ -25,7 +25,6 @@ import importlib
 import io
 import json
 import os
-import sys
 import tempfile
 import unittest
 import uuid
@@ -38,8 +37,6 @@ DSN = os.environ.get("TEST_DATABASE_URL", "")
 EVE_REAL = os.environ.get("IDS_EVE", "")
 DEPENDENCIAS = ("pydantic", "redis", "fakeredis", "psycopg")
 FALTANDO = [d for d in DEPENDENCIAS if not tem_modulo(d)]
-if sys.version_info < (3, 11):
-    FALTANDO.append("python 3.11 ou superior")
 PRONTO = bool(DSN) and not FALTANDO
 if not DSN:
     MOTIVO = "defina TEST_DATABASE_URL (PostgreSQL 15+)"

@@ -16,7 +16,7 @@ test_integracao_pipeline_real.py).
 import json
 import random
 import struct
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 SID_ICMP = 9100001
 SID_VARREDURA_SYN = 9100002
@@ -98,7 +98,7 @@ def analisar_quadro(quadro):
 
 
 def _iso(epoch):
-    momento = datetime.fromtimestamp(epoch, tz=timezone.utc)
+    momento = datetime.fromtimestamp(epoch, tz=UTC)
     return momento.strftime("%Y-%m-%dT%H:%M:%S.%f+0000")
 
 

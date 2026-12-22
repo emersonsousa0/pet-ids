@@ -166,9 +166,8 @@ class TestFlowRecord(unittest.TestCase):
             "numero que nao e numero": {"spkts": "muitos"},
         }
         for nome, ajuste in invalidos.items():
-            with self.subTest(nome):
-                with self.assertRaises(ValidationError):
-                    schema.FlowRecord.model_validate(campos_do_capture(**ajuste))
+            with self.subTest(nome), self.assertRaises(ValidationError):
+                schema.FlowRecord.model_validate(campos_do_capture(**ajuste))
 
     def test_rejeita_campo_obrigatorio_ausente(self):
         campos = campos_do_capture()
