@@ -4,8 +4,11 @@ import importlib.util
 import re
 import sys
 from pathlib import Path
+from unittest import mock
 
 RAIZ = Path(__file__).resolve().parent.parent
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))  # permite `import services.capture...`
 MIGRACOES = RAIZ / "services" / "postgres" / "migrations"
 
 
@@ -40,3 +43,15 @@ def valores_permitidos_source():
     if achado is None:
         raise AssertionError("CHECK de alerts.source nao encontrado na migracao")
     return set(re.findall(r"'([^']+)'", achado.group(1)))
+
+
+def garantir_redis():
+    """Usa o redis-py se estiver instalado; senao, um substituto so para importar.
+
+    O capture faz `import redis` no topo do modulo. Os testes passam um cliente
+    falso para as funcoes, entao o substituto basta onde o redis-py nao existe.
+    """
+    try:
+        import redis  # noqa: F401
+    except ImportError:
+        sys.modules["redis"] = mock.MagicMock()
