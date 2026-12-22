@@ -35,8 +35,8 @@ jobs:
       - name: Teste de fumaça dos scripts
         run: python -m compileall -q scripts
 
-  alerts:
-    name: Testes do serviço alerts (IDS 20)
+  testes:
+    name: Testes dos scripts, dos serviços e do pipeline (IDS 21)
     runs-on: ubuntu-latest
 
     services:
@@ -44,15 +44,18 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: ids
-          POSTGRES_PASSWORD: ids_test
-          POSTGRES_DB: ids_test
+          POSTGRES_PASSWORD: ids_dev
+          POSTGRES_DB: ids
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U ids -d ids_test"
+          --health-cmd "pg_isready -U ids -d ids"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+
+    env:
+      TEST_DATABASE_URL: postgresql://ids:ids_dev@localhost:5432/ids
 
     steps:
       - name: Baixar código
@@ -63,11 +66,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar dependências
+      - name: Instalar dependências de teste
         run: pip install -r services/alerts/requirements-dev.txt
 
-      - name: Executar testes
-        working-directory: services/alerts
-        env:
-          TEST_DATABASE_URL: postgresql://ids:ids_test@localhost:5432/ids_test
-        run: pytest -q
+      - name: Testes da pasta tests/ (inclui a integração do PCAP ao banco)
+        run: python -m unittest discover -s tests -v
