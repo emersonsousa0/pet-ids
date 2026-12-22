@@ -45,6 +45,16 @@ def valores_permitidos_source():
     return set(re.findall(r"'([^']+)'", achado.group(1)))
 
 
+def tem_modulo(nome):
+    """True se o pacote esta instalado de verdade (o substituto nao conta)."""
+    if isinstance(sys.modules.get(nome), mock.MagicMock):
+        return False
+    try:
+        return importlib.util.find_spec(nome) is not None
+    except (ImportError, ValueError):
+        return False
+
+
 def garantir_redis():
     """Usa o redis-py se estiver instalado; senao, um substituto so para importar.
 
