@@ -67,7 +67,7 @@ jobs:
           python-version: "3.12"
 
       - name: Instalar dependências de teste
-        run: pip install -r requirements-dev.txt
+        run: pip install -r services/alerts/requirements-dev.txt
 
       - name: Testes da pasta tests/ (inclui a integração do PCAP ao banco)
         run: python -m unittest discover -s tests -v
