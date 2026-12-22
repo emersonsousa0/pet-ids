@@ -1,6 +1,7 @@
 """Testes do gerador de PCAP sintetico (lab/gera_pcap_sintetico.py).
 
-O teste de integracao usa este gerador como fonte do "PCAP pequeno": o arquivo nao é versionado.
+O teste de integracao usa este gerador como fonte do "PCAP pequeno": o arquivo
+nao e versionado (regra do README), entao precisa nascer igual em toda execucao.
 """
 
 import io

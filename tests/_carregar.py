@@ -6,9 +6,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-MIGRACAO_INICIAL = (
-    RAIZ / "services" / "postgres" / "migrations" / "001_initial_schema.sql"
-)
+MIGRACOES = RAIZ / "services" / "postgres" / "migrations"
 
 
 def carregar_modulo(caminho_relativo, nome):
@@ -20,8 +18,16 @@ def carregar_modulo(caminho_relativo, nome):
     return modulo
 
 
-def ler_migracao():
-    return MIGRACAO_INICIAL.read_text(encoding="utf-8")
+def ler_migracao(nome="001_initial_schema.sql"):
+    return (MIGRACOES / nome).read_text(encoding="utf-8")
+
+
+def ler_todas_as_migracoes():
+    """Devolve [(nome, sql)] na ordem em que o banco deve aplica-las."""
+    return [
+        (arquivo.name, arquivo.read_text(encoding="utf-8"))
+        for arquivo in sorted(MIGRACOES.glob("*.sql"))
+    ]
 
 
 def valores_permitidos_source():

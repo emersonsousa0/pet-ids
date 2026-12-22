@@ -1,6 +1,6 @@
 """Pipeline simulado: PCAP, captura, Redis Streams, inferencia, alertas e banco.
 
-Este modulo é o MOCK do teste de integracao (IDS 21). Ele existe porque os
+Este modulo e o MOCK do teste de integracao (IDS 21). Ele existe porque os
 servicos reais (capture, inference, alerts) ainda nao estao na main.
 
 O que e REAL aqui (reaproveita o que ja esta no repositorio):
@@ -10,6 +10,14 @@ O que e REAL aqui (reaproveita o que ja esta no repositorio):
 
 O que e FALSO (substitui codigo que ainda nao existe):
 - Redis Streams, banco, modelo de ML, validacao de entrada e o servico de alertas.
+
+PREMISSAS (nada disso esta definido no repositorio; ajustar quando os servicos
+chegarem):
+- os nomes dos streams abaixo;
+- o alerta de regra chega ao stream com source="regra" (criterio do SCRUM-31),
+  mas o banco so aceita "suricata" ou "ml" (migracao do SCRUM-32); o servico de
+  alertas faz a traducao em MAPA_ORIGEM;
+- quem grava os fluxos no banco e o servico de alertas.
 """
 
 import json
