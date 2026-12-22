@@ -1,4 +1,4 @@
 # Dependencias dos testes da pasta tests/ e dos testes dos servicos (IDS 21).
 # Reaproveita as versoes ja fixadas pelo servico alerts: redis, psycopg, pydantic,
 # pytest e fakeredis.
--r services/alerts/requirements-dev.txt
+-r ../services/alerts/requirements-dev.txt
