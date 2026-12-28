@@ -2,11 +2,11 @@
 
 import sys
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
-sys.modules.setdefault("redis", MagicMock())
-
-from services.capture.capture_stream import build_row, normalize_proto, safe_div  # noqa: E402
+# O redis e simulado so durante o import: os testes nao precisam da biblioteca.
+with patch.dict(sys.modules, {"redis": MagicMock()}):
+    from services.capture.capture_stream import build_row, normalize_proto, safe_div
 
 
 class TestCaptureStream(unittest.TestCase):
