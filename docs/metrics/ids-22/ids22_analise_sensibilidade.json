@@ -1,0 +1,80 @@
+{
+    "tarefa": "IDS 22 - Análise de sensibilidade dos custos",
+    "modelo": "Random Forest",
+    "parametros": {
+        "n_estimators": 200,
+        "min_samples_split": 5,
+        "max_features": "log2",
+        "max_depth": 10,
+        "n_jobs": -1
+    },
+    "random_state": 42,
+    "validation_size": 0.2,
+    "registros_treino_interno": 235530,
+    "registros_validacao": 58883,
+    "metodologia": "Um único modelo foi treinado e os mesmos scores de validação foram utilizados para comparar todas as proporções de custo.",
+    "conjunto_teste_utilizado": false,
+    "cenarios": [
+        {
+            "razao_fn_fp": "1:1",
+            "custo_fn": 1,
+            "custo_fp": 1,
+            "limiar": 0.19565680572195468,
+            "tn": 4558,
+            "fp": 447,
+            "fn": 616,
+            "tp": 53262,
+            "custo_total": 1063,
+            "recall": 0.9885667619436505,
+            "precision": 0.991677372507401,
+            "taxa_falsos_positivos": 0.0893106893106893,
+            "limiares_avaliados": 691
+        },
+        {
+            "razao_fn_fp": "2:1",
+            "custo_fn": 2,
+            "custo_fp": 1,
+            "limiar": 0.0715947031114342,
+            "tn": 4196,
+            "fp": 809,
+            "fn": 338,
+            "tp": 53540,
+            "custo_total": 1485,
+            "recall": 0.9937265674301199,
+            "precision": 0.9851147215220152,
+            "taxa_falsos_positivos": 0.16163836163836165,
+            "limiares_avaliados": 691
+        },
+        {
+            "razao_fn_fp": "5:1",
+            "custo_fn": 5,
+            "custo_fp": 1,
+            "limiar": 0.05413271733101863,
+            "tn": 4180,
+            "fp": 825,
+            "fn": 334,
+            "tp": 53544,
+            "custo_total": 2495,
+            "recall": 0.9938008092356806,
+            "precision": 0.9848259118247531,
+            "taxa_falsos_positivos": 0.16483516483516483,
+            "limiares_avaliados": 691
+        },
+        {
+            "razao_fn_fp": "10:1",
+            "custo_fn": 10,
+            "custo_fp": 1,
+            "limiar": 0.012497270160457288,
+            "tn": 883,
+            "fp": 4122,
+            "fn": 0,
+            "tp": 53878,
+            "custo_total": 4122,
+            "recall": 1.0,
+            "precision": 0.9289310344827586,
+            "taxa_falsos_positivos": 0.8235764235764236,
+            "limiares_avaliados": 691
+        }
+    ],
+    "observacao": "Os custos são hipóteses para análise de sensibilidade. A proporção operacional deve ser validada pela equipe."
+}

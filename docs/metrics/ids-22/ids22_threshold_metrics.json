@@ -1,0 +1,36 @@
+{
+    "tarefa": "IDS 22 - Seleção de limiar e análise de ataques perdidos",
+    "modelo": "Random Forest",
+    "parametros": {
+        "n_estimators": 200,
+        "min_samples_split": 5,
+        "max_features": "log2",
+        "max_depth": 10,
+        "n_jobs": -1
+    },
+    "random_state": 42,
+    "validation_size": 0.2,
+    "registros_treino_interno": 235530,
+    "registros_validacao": 58883,
+    "custo": {
+        "falso_negativo": 5,
+        "falso_positivo": 1,
+        "justificativa": "Hipótese provisória: um ataque não detectado custa cinco vezes mais que um falso alarme. A proporção precisa ser validada pela equipe."
+    },
+    "criterio_selecao": "Menor custo total; em empate, menor FN, maior recall e maior limiar.",
+    "limiar_escolhido": {
+        "limiar": 0.05413271733101863,
+        "tn": 4180,
+        "fp": 825,
+        "fn": 334,
+        "tp": 53544,
+        "custo_total": 2495,
+        "recall": 0.9938008092356806,
+        "precision": 0.9848259118247531,
+        "taxa_falsos_positivos": 0.16483516483516483
+    },
+    "total_limiares_avaliados": 691,
+    "ataques_nao_detectados": 334,
+    "origem_dos_dados": "Divisão estratificada do conjunto train_ids10.csv. O conjunto test_ids10.csv não foi utilizado.",
+    "identificacao_registros": "indice_validacao é o índice herdado do conjunto de treino; não representa um identificador original do fluxo."
+}

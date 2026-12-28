@@ -31,3 +31,7 @@ data/*
 mlflow.db
 mlartifacts/
 mlruns/
+
+# Relatorio de ataques nao detectados da IDS 22
+!docs/metrics/ids-22/ids22_ataques_nao_detectados.csv
+!docs/metrics/ids-22/ids22_analise_sensibilidade.csv
