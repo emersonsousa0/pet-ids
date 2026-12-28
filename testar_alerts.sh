@@ -13,6 +13,7 @@ if [ "$($PSQL -tAc "SELECT to_regclass('public.alerts') IS NOT NULL")" != "t" ];
   $PSQL < services/postgres/migrations/001_initial_schema.sql
 fi
 $PSQL < services/postgres/migrations/002_alerts_score_model_version.sql
+$PSQL < services/postgres/migrations/003_ml_predictions.sql
 
 echo "==> Subindo o serviço alerts"
 docker compose --profile alerts up -d --build alerts

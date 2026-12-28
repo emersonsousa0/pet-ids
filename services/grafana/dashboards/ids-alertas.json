@@ -1,0 +1,824 @@
+{
+  "uid": "ids-alertas",
+  "title": "IDS: alertas, regras × ML",
+  "tags": [
+    "ids"
+  ],
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "10s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Alertas de regra",
+      "description": "Alertas do Suricata no período.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ids-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          },
+          "noValue": "sem dados"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ids-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(*) AS total FROM alerts\nWHERE source = 'suricata' AND $__timeFilter(occurred_at)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Alertas de ML",
+      "description": "Predições com score maior ou igual ao limiar no período.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ids-postgres"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "noValue": "sem dados"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ids-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(*) AS total FROM alerts\nWHERE source = 'ml' AND $__timeFilter(occurred_at)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Predições de ML",
+      "description": "Todas as predições do modelo no período, normais e anômalas.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ids-postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8E8E8E"
+          },
+          "noValue": "sem dados"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ids-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(*) AS total FROM ml_predictions\nWHERE $__timeFilter(occurred_at)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Concordância regras × ML",
+      "description": "Fluxos avaliados pelo ML em que os dois dão o mesmo veredito (ambos alertam ou nenhum alerta).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ids-postgres"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#56A64B"
+          },
+          "noValue": "sem dados",
+          "decimals": 1,
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ids-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "WITH ml AS (\n  SELECT flow_id, bool_or(is_anomaly) AS anomalo\n  FROM ml_predictions\n  WHERE flow_id IS NOT NULL AND $__timeFilter(occurred_at)\n  GROUP BY flow_id\n), pares AS (\n  SELECT ml.anomalo, EXISTS (\n    SELECT 1 FROM alerts a WHERE a.flow_id = ml.flow_id AND a.source = 'suricata'\n  ) AS regra\n  FROM ml\n)\nSELECT avg((anomalo = regra)::int)::float8 AS concordancia FROM pares"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Alertas por hora",
+      "description": "Quantidade de alertas por hora, separada por detector.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ids-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "displayName": "${__field.labels.metric}",
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Regras (Suricata)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ML"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ids-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT\n  $__timeGroupAlias(occurred_at, '1h', 0),\n  CASE source WHEN 'suricata' THEN 'Regras (Suricata)' ELSE 'ML' END AS metric,\n  count(*) AS alertas\nFROM alerts\nWHERE $__timeFilter(occurred_at)\nGROUP BY 1, 2\nORDER BY 1, 2"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "piechart",
+      "title": "Proporção normal × anômalo",
+      "description": "Predições de ML abaixo do limiar (normal) e no limiar ou acima (anômalo).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ids-postgres"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "normal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A64B"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Normal"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "anomalo"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E02F44"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Anômalo"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "displayLabels": [
+          "percent"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ids-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT\n  NULLIF(count(*) FILTER (WHERE NOT is_anomaly), 0) AS normal,\n  NULLIF(count(*) FILTER (WHERE is_anomaly), 0) AS anomalo\nFROM ml_predictions\nWHERE $__timeFilter(occurred_at)"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "barchart",
+      "title": "Principais origens",
+      "description": "Os 10 IPs de origem com mais alertas, separados por detector.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ids-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "regras"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Regras (Suricata)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ml"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "ML"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "origem",
+        "stacking": "normal",
+        "showValue": "never",
+        "barWidth": 0.7,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ids-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT\n  host(f.src_ip) AS origem,\n  count(*) FILTER (WHERE a.source = 'suricata') AS regras,\n  count(*) FILTER (WHERE a.source = 'ml') AS ml\nFROM alerts a\nJOIN flows f ON f.id = a.flow_id\nWHERE f.src_ip IS NOT NULL AND $__timeFilter(a.occurred_at)\nGROUP BY f.src_ip\nORDER BY count(*) DESC, f.src_ip\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "bargauge",
+      "title": "Concordância regras × ML por fluxo",
+      "description": "Veredito de cada fluxo. As quatro primeiras linhas são os fluxos avaliados pelo ML; a última são fluxos com alerta de regra sem nenhuma predição, que ficam fora da taxa de concordância.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ids-postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ambos"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A64B"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Concordam: ambos alertam"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nenhum"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A64B"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Concordam: nenhum alerta"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "so_regra"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Discordam: só a regra alerta"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "so_ml"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Discordam: só o ML alerta"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sem_ml"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8E8E8E"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Regra sem avaliação do ML"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ids-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "WITH ml AS (\n  SELECT flow_id, bool_or(is_anomaly) AS anomalo\n  FROM ml_predictions\n  WHERE flow_id IS NOT NULL AND $__timeFilter(occurred_at)\n  GROUP BY flow_id\n), pares AS (\n  SELECT ml.anomalo, EXISTS (\n    SELECT 1 FROM alerts a WHERE a.flow_id = ml.flow_id AND a.source = 'suricata'\n  ) AS regra\n  FROM ml\n)\nSELECT\n  count(*) FILTER (WHERE anomalo AND regra) AS ambos,\n  count(*) FILTER (WHERE NOT anomalo AND NOT regra) AS nenhum,\n  count(*) FILTER (WHERE NOT anomalo AND regra) AS so_regra,\n  count(*) FILTER (WHERE anomalo AND NOT regra) AS so_ml,\n  (\n    SELECT count(DISTINCT a.flow_id) FROM alerts a\n    WHERE a.source = 'suricata' AND $__timeFilter(a.occurred_at)\n      AND NOT EXISTS (SELECT 1 FROM ml_predictions p WHERE p.flow_id = a.flow_id)\n  ) AS sem_ml\nFROM pares"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Últimos alertas",
+      "description": "Os 50 alertas mais recentes do período. Severidade só existe em alertas de regra; score e modelo, só nos de ML.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ids-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 11
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Horário"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Detector"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Regra": {
+                        "color": "#FF9830",
+                        "index": 0
+                      },
+                      "ML": {
+                        "color": "#5794F2",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alerta"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 200
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Severidade"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Score"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              },
+              {
+                "id": "decimals",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Modelo"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Protocolo"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ids-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT\n  a.occurred_at AS \"Horário\",\n  CASE a.source WHEN 'suricata' THEN 'Regra' ELSE 'ML' END AS \"Detector\",\n  COALESCE(a.signature, a.description) AS \"Alerta\",\n  a.severity AS \"Severidade\",\n  a.score AS \"Score\",\n  mv.model_name || ' v' || mv.version AS \"Modelo\",\n  host(f.src_ip) || COALESCE(':' || f.src_port, '') AS \"Origem\",\n  host(f.dst_ip) || COALESCE(':' || f.dst_port, '') AS \"Destino\",\n  f.protocol AS \"Protocolo\"\nFROM alerts a\nLEFT JOIN flows f ON f.id = a.flow_id\nLEFT JOIN model_versions mv ON mv.id = a.model_version_id\nWHERE $__timeFilter(a.occurred_at)\nORDER BY a.occurred_at DESC, a.id DESC\nLIMIT 50"
+        }
+      ]
+    }
+  ]
+}

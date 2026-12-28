@@ -8,7 +8,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from .decision import AlertDraft
-from .models import FlowRef
+from .models import FlowRef, MLPrediction
 
 _FLOW_COLS = "(src_ip, src_port, dst_ip, dst_port, protocol, started_at, ended_at)"
 _FLOW_VALS = (
@@ -57,6 +57,13 @@ VALUES (%s, %s, %s, %s, %s, COALESCE(%s, NOW()), %s, %s, %s, %s)
 ON CONFLICT (source, stream_message_id) WHERE stream_message_id IS NOT NULL
 DO NOTHING
 RETURNING id
+"""
+
+_INSERT_PREDICTION = """
+INSERT INTO ml_predictions (flow_id, model_version_id, score, threshold, occurred_at,
+                            stream_message_id)
+VALUES (%s, %s, %s, %s, COALESCE(%s, NOW()), %s)
+ON CONFLICT (stream_message_id) DO NOTHING
 """
 
 
@@ -117,6 +124,39 @@ def _upsert_flow(cur: psycopg.Cursor[Any], flow: FlowRef, window_s: int) -> int:
     return cur.fetchone()[0]
 
 
+def _upsert_model(
+    cur: psycopg.Cursor[Any], name: str, version: str, artifact_path: str | None
+) -> int:
+    cur.execute(_UPSERT_MODEL, (name, version, artifact_path))
+    return cur.fetchone()[0]
+
+
+def _insert_alert(
+    cur: psycopg.Cursor[Any],
+    draft: AlertDraft,
+    message_id: str,
+    flow_id: int,
+    model_version_id: int | None,
+) -> int | None:
+    cur.execute(
+        _INSERT_ALERT,
+        (
+            flow_id,
+            draft.source,
+            draft.signature,
+            draft.description,
+            draft.severity,
+            draft.occurred_at,
+            Jsonb(draft.metadata),
+            draft.score,
+            model_version_id,
+            message_id,
+        ),
+    )
+    row = cur.fetchone()
+    return row[0] if row else None
+
+
 def save_alert(
     conn: psycopg.Connection[Any],
     draft: AlertDraft,
@@ -131,25 +171,40 @@ def save_alert(
         flow_id = _upsert_flow(cur, draft.flow, match_window_s)
         model_version_id = None
         if draft.model_name is not None:
-            cur.execute(
-                _UPSERT_MODEL,
-                (draft.model_name, draft.model_version, draft.artifact_path),
+            model_version_id = _upsert_model(
+                cur, draft.model_name, draft.model_version, draft.artifact_path
             )
-            model_version_id = cur.fetchone()[0]
+        return _insert_alert(cur, draft, message_id, flow_id, model_version_id)
+
+
+def save_prediction(
+    conn: psycopg.Connection[Any],
+    pred: MLPrediction,
+    threshold: float,
+    draft: AlertDraft | None,
+    message_id: str,
+    match_window_s: int = 600,
+) -> int | None:
+    """Grava a predicao (normal ou anomala) e, na mesma transacao, o alerta se houver.
+
+    Devolve o id do alerta, ou None se nao ha alerta ou a mensagem ja tinha sido gravada.
+    """
+    with conn.transaction(), conn.cursor() as cur:
+        flow_id = _upsert_flow(cur, pred.flow(), match_window_s)
+        model_version_id = _upsert_model(
+            cur, pred.model_name, pred.model_version, pred.artifact_path
+        )
         cur.execute(
-            _INSERT_ALERT,
+            _INSERT_PREDICTION,
             (
                 flow_id,
-                draft.source,
-                draft.signature,
-                draft.description,
-                draft.severity,
-                draft.occurred_at,
-                Jsonb(draft.metadata),
-                draft.score,
                 model_version_id,
+                pred.score,
+                threshold,
+                pred.started_at,
                 message_id,
             ),
         )
-        row = cur.fetchone()
-    return row[0] if row else None
+        if draft is None:
+            return None
+        return _insert_alert(cur, draft, message_id, flow_id, model_version_id)

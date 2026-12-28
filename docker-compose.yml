@@ -121,6 +121,32 @@ services:
       ALERT_THRESHOLD: ${ALERT_THRESHOLD:-0.5}
     restart: unless-stopped
 
+  # IDS 23: dashboard de alertas (regras x ML). http://localhost:3000
+  grafana:
+    image: grafana/grafana:12.4.18
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-ids_dev}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/ids-alertas.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      POSTGRES_USER: ${POSTGRES_USER:-ids}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ids_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-ids}
+    volumes:
+      - ./services/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./services/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3000/api/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   tools:
     image: ghcr.io/astral-sh/ruff:0.8.6
     profiles: ["tools"]
@@ -133,4 +159,5 @@ services:
 volumes:
   pgdata:
   redisdata:
+  grafanadata:
   suricata-regras:
