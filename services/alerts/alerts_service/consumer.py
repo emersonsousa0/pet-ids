@@ -40,20 +40,18 @@ def handle_message(
     payload = json.loads(fields["payload"])
     if stream == s.rule_stream:
         draft = decision.from_rule(SuricataAlert.model_validate(payload))
+        alert_id = repository.save_alert(conn, draft, message_id, s.flow_match_window_s)
     elif stream == s.ml_stream:
-        draft = decision.from_prediction(
-            MLPrediction.model_validate(payload), s.threshold
+        pred = MLPrediction.model_validate(payload)
+        draft = decision.from_prediction(pred, s.threshold)
+        alert_id = repository.save_prediction(
+            conn, pred, s.threshold, draft, message_id, s.flow_match_window_s
         )
         if draft is None:
             return "below_threshold"
     else:
         raise ValueError(f"stream desconhecido: {stream}")
-    return (
-        "saved"
-        if repository.save_alert(conn, draft, message_id, s.flow_match_window_s)
-        is not None
-        else "duplicate"
-    )
+    return "saved" if alert_id is not None else "duplicate"
 
 
 def _process(

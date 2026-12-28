@@ -1,0 +1,10 @@
+apiVersion: 1
+
+providers:
+  - name: IDS
+    folder: IDS
+    type: file
+    # A fonte da verdade e o JSON versionado: edicoes na tela nao sao salvas.
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

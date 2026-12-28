@@ -11,13 +11,16 @@ Consome dois Redis Streams com um grupo de consumidores (`alerts`):
 | Stream (padrão)       | Quem publica               | Regra aplicada                                       | Contrato |
 |-----------------------|----------------------------|------------------------------------------------------|----------|
 | `ids:suricata_alerts` | capture / Suricata (IDS 16 e 18) | Todo alerta de regra é gravado (`source=suricata`) | confirmado (decisão de 16/12) |
-| `ids:ml_predictions`  | Inferência (IDS 17)        | Grava só se `score >= ALERT_THRESHOLD` (`source=ml`); `score` é a probabilidade de ataque (0 a 1) | confirmado (Paulo, 16/12) |
+| `ids:ml_predictions`  | Inferência (IDS 17)        | Vira alerta só se `score >= ALERT_THRESHOLD` (`source=ml`); toda predição é guardada em `ml_predictions`; `score` é a probabilidade de ataque (0 a 1) | confirmado (Paulo, 16/12) |
 
 O stream `ids:flows` (features) **não** é lido por este serviço; ele alimenta a inferência.
 
 Cada alerta gravado em `alerts` tem a **origem** (`source`), o **fluxo** (`flow_id`) e, nos de ML, a
 **versão do modelo** (`model_version_id` → `model_versions`) e o `score`. O banco recusa alerta `ml` sem
 modelo e score (`alerts_ml_requires_model`).
+
+Predições abaixo do limiar não geram alerta, mas ficam em `ml_predictions` com o score e o limiar vigente
+(migração 003, IDS 23). O dashboard precisa delas para a proporção normal × anômalo e a concordância.
 
 ### Como o fluxo é identificado
 

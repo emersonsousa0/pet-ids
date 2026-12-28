@@ -80,13 +80,27 @@ def test_criterio_de_aceitacao_alerta_gravado_com_origem_fluxo_e_versao_do_model
     assert rows(conn, "SELECT count(*) FROM flows") == [(1,)]
 
 
-def test_score_abaixo_do_limiar_nao_grava(r, conn):
+def test_score_abaixo_do_limiar_nao_gera_alerta_mas_guarda_a_predicao(r, conn):
     put(r, S.ml_stream, ml(0.69))
     process_batch(r, conn, S)
     assert rows(conn, "SELECT count(*) FROM alerts") == [(0,)]
     assert (
         r.xpending(S.ml_stream, S.group)["pending"] == 0
-    )  # descartado, mas confirmado
+    )  # sem alerta, mas confirmado
+    assert rows(conn, "SELECT score, threshold, is_anomaly FROM ml_predictions") == [
+        (0.69, 0.7, False)
+    ]
+
+
+def test_score_no_limiar_grava_alerta_e_predicao_anomala_no_mesmo_fluxo(r, conn):
+    put(r, S.ml_stream, ml(0.7))
+    process_batch(r, conn, S)
+    assert rows(
+        conn,
+        """SELECT p.is_anomaly, p.occurred_at = a.occurred_at FROM ml_predictions p
+           JOIN alerts a ON a.flow_id = p.flow_id
+            AND a.stream_message_id = p.stream_message_id""",
+    ) == [(True, True)]
 
 
 def test_mensagem_reprocessada_nao_duplica(r, conn):
@@ -96,6 +110,7 @@ def test_mensagem_reprocessada_nao_duplica(r, conn):
     r.xgroup_setid(S.ml_stream, S.group, "0")
     process_batch(r, conn, S)
     assert rows(conn, "SELECT count(*) FROM alerts") == [(1,)]
+    assert rows(conn, "SELECT count(*) FROM ml_predictions") == [(1,)]
 
 
 def test_mensagem_invalida_vai_para_dead_letter_e_nao_trava_a_fila(r, conn):

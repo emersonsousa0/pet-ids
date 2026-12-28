@@ -117,7 +117,8 @@ regras:
   alerta_de_ml:
     grava_se: score >= ALERT_THRESHOLD
     limiar: {variavel: ALERT_THRESHOLD, padrao: 0.5, faixa: '0 a 1', escopo: unico para todos os modelos}
-    abaixo_do_limiar: descartado (nao grava) e confirmado no stream
+    abaixo_do_limiar: nao gera alerta; a predicao e guardada em ml_predictions e confirmada no stream
+    predicoes: 'toda predicao valida vai para ml_predictions (score, limiar vigente, is_anomaly), na mesma transacao do alerta (IDS 23)'
     score: probabilidade de ataque, de 0 a 1 (confirmado); fora dessa faixa a mensagem e invalida e vai para alerts.dead
     status: maior-ou-igual e escopo global (limiar unico) ainda nao validados pelo grupo (P8)
   mensagem_duplicada: UNIQUE (source, stream_message_id); reprocessar nao duplica
@@ -132,6 +133,7 @@ migracao:
   indices_unicos: [ux_alerts_source_stream_message, ux_flows_external_flow_id, ux_flows_tuple (parcial)]
   requer: PostgreSQL 15+ (NULLS NOT DISTINCT); compose usa 16
   status: aguardando alinhamento com IDS 19
+  complementar: 'services/postgres/migrations/003_ml_predictions.sql (IDS 23) cria ml_predictions'
 
 exemplos:
   ids:suricata_alerts:

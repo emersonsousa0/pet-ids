@@ -16,6 +16,10 @@ A migração `002_alerts_score_model_version` (IDS 20) acrescenta a `alerts` as 
 `model_version_id` e `stream_message_id`, além de índices únicos que evitam duplicar alertas e fluxos.
 Requer PostgreSQL 15 ou superior (a imagem do compose é a 16).
 
+A migração `003_ml_predictions` (IDS 23) cria `ml_predictions`, com todas as predições de ML, inclusive as
+abaixo do limiar. Ela alimenta a proporção normal × anômalo e a concordância no Grafana.
+**Aplique-a antes de atualizar o serviço `alerts`**, que passa a gravar nessa tabela.
+
 ## Executar PostgreSQL
 
 Na raiz do projeto:
