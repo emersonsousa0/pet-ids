@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 
 sys.modules.setdefault("redis", MagicMock())
 
-from services.capture.capture_stream import build_row, normalize_proto, safe_div
+from services.capture.capture_stream import build_row, normalize_proto, safe_div  # noqa: E402
 
 
 class TestCaptureStream(unittest.TestCase):
