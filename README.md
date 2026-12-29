@@ -202,6 +202,42 @@ As alterações devem ser realizadas em branches separadas e submetidas por Pull
 
 As orientações para contribuir estão disponíveis em `CONTRIBUTING.md`.
 
+##Segurança e GitHub Secrets
+
+O projeto utiliza GitHub Actions para executar verificações de código e testes automatizados.
+
+GitHub Secrets
+
+Atualmente, os workflows de CI não necessitam de credenciais externas. Portanto, nenhum GitHub Secret precisa ser cadastrado.
+
+As credenciais utilizadas nos testes do PostgreSQL são fictícias e servem exclusivamente para o ambiente temporário de testes.
+
+Quando houver necessidade de utilizar credenciais reais, elas deverão ser cadastradas em:
+
+"Settings → Secrets and variables → Actions"
+
+Nos workflows, deverão ser acessadas por meio de "${{ secrets.NOME_DO_SECRET }}".
+
+Responsabilidades
+
+A criação e manutenção dos Secrets são responsabilidades dos usuários com permissão administrativa no repositório.
+
+Informações não sensíveis, como portas e nomes de banco de dados, devem ser configuradas como Variables.
+
+Proteções de segurança
+
+As proteções de segurança previstas para o repositório são:
+
+- Secret scanning.
+- Push protection.
+
+Limitações
+
+- Secrets não são disponibilizados para workflows de Pull Requests provenientes de forks.
+- Somente usuários com permissão administrativa podem criar ou editar Secrets.
+
+Nenhuma senha ou token real deve ser armazenado diretamente no código, em arquivos ".env" versionados ou nos logs dos workflows.
+
 ## Equipe
 
 Projeto desenvolvido pelos integrantes do PET, sob orientação do professor responsável.
