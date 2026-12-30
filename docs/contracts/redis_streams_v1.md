@@ -61,6 +61,7 @@ Alertas gerados pelas regras do Suricata (`event_type == "alert"` no `eve.json`)
 
 ```json
 {
+  "source": "regra",
   "flow_id": "1234567890123456",
   "timestamp": "2026-12-16T14:00:00.123456+0000",
   "src_ip": "192.168.56.101",
@@ -81,6 +82,7 @@ Alertas gerados pelas regras do Suricata (`event_type == "alert"` no `eve.json`)
 
 | Campo | Tipo | Origem no evento `alert` | Quando falta no evento |
 |---|---|---|---|
+| `source` | string | fixo: `"regra"` (o `alerts` ignora o campo e grava `suricata`) | sempre presente |
 | `flow_id` | string | `flow_id` (inteiro convertido em texto) | `""` |
 | `timestamp` | string | `timestamp` (formato do Suricata, ex.: `…+0000`) | `""` |
 | `src_ip` | string | `src_ip` | `""` |
