@@ -211,16 +211,24 @@ class TestMigracoesCoerentesComOServicoAlerts(unittest.TestCase):
                 "ON CONFLICT (external_flow_id) WHERE external_flow_id IS NOT NULL",
             ),
             (
-                "ON alerts (source, stream_message_id) "
-                "WHERE stream_message_id IS NOT NULL",
-                "ON CONFLICT (source, stream_message_id) "
-                "WHERE stream_message_id IS NOT NULL",
+                (
+                    "ON alerts (source, stream_message_id) "
+                    "WHERE stream_message_id IS NOT NULL"
+                ),
+                (
+                    "ON CONFLICT (source, stream_message_id) "
+                    "WHERE stream_message_id IS NOT NULL"
+                ),
             ),
             (
-                "ON flows (src_ip, src_port, dst_ip, dst_port, protocol, started_at) "
-                "NULLS NOT DISTINCT WHERE external_flow_id IS NULL",
-                "ON CONFLICT (src_ip, src_port, dst_ip, dst_port, protocol, "
-                "started_at) WHERE external_flow_id IS NULL",
+                (
+                    "ON flows (src_ip, src_port, dst_ip, dst_port, protocol, started_at) "
+                    "NULLS NOT DISTINCT WHERE external_flow_id IS NULL"
+                ),
+                (
+                    "ON CONFLICT (src_ip, src_port, dst_ip, dst_port, protocol, "
+                    "started_at) WHERE external_flow_id IS NULL"
+                ),
             ),
             (
                 "UNIQUE (model_name, version)",
