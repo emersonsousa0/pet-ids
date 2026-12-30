@@ -280,7 +280,14 @@ class TestMigracoesNoPostgres(unittest.TestCase):
             )
         }
         self.assertEqual(
-            nomes, {"flows", "alerts", "model_versions", "schema_migrations"}
+            nomes,
+            {
+                "flows",
+                "alerts",
+                "model_versions",
+                "ml_predictions",
+                "schema_migrations",
+            },
         )
 
     def test_aplicar_duas_vezes_nao_duplica_as_versoes(self):
@@ -291,9 +298,11 @@ class TestMigracoesNoPostgres(unittest.TestCase):
                 "SELECT version FROM schema_migrations ORDER BY version"
             )
         ]
-        self.assertEqual(
-            versoes, ["001_initial_schema", "002_alerts_score_model_version"]
-        )
+        # cada migracao registra o proprio nome; a lista vem dos arquivos .sql
+        esperadas = [
+            nome.removesuffix(".sql") for nome, _ in ler_todas_as_migracoes()
+        ]
+        self.assertEqual(versoes, esperadas)
 
     def test_aceita_alerta_de_regra_sem_modelo_e_de_ml_com_modelo_e_score(self):
         fluxo, modelo = self.inserir_fluxo(), self.inserir_modelo()

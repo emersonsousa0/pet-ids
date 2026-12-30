@@ -216,6 +216,30 @@ class TestPipelineDoPcapAoBanco(unittest.TestCase):
             self.assertEqual(metadados["threshold"], LIMIAR)
             self.assertEqual((modelo, versao), ("ids-rf", "1"))
 
+    def test_toda_predicao_de_ml_e_gravada_mesmo_sem_virar_alerta(self):
+        (total, com_fluxo) = self.consultar(
+            "SELECT count(*), count(flow_id) FROM ml_predictions"
+        )[0]
+        self.assertEqual(total, self.inferencia["classified"])
+        self.assertEqual(com_fluxo, total)
+        anomalas = self.consultar(
+            "SELECT flow_id FROM ml_predictions WHERE is_anomaly ORDER BY flow_id"
+        )
+        com_alerta = self.consultar(
+            "SELECT flow_id FROM alerts WHERE source = 'ml' ORDER BY flow_id"
+        )
+        self.assertEqual(anomalas, com_alerta)
+
+    def test_fluxo_normal_fica_no_banco_sem_alerta(self):
+        if not self.simulado:
+            self.skipTest("contagens exatas valem so para o eve.json simulado")
+        sem_alerta = self.consultar(
+            "SELECT f.protocol, f.dst_port, p.is_anomaly FROM flows f "
+            "JOIN ml_predictions p ON p.flow_id = f.id "
+            "WHERE NOT EXISTS (SELECT 1 FROM alerts a WHERE a.flow_id = f.id)"
+        )
+        self.assertEqual(sem_alerta, [("TCP", 80, False)])  # a sessao web
+
     def test_alertas_de_regra_trazem_assinatura_e_nao_tem_modelo(self):
         linhas = self.consultar(
             "SELECT signature, score, model_version_id FROM alerts "
@@ -239,11 +263,15 @@ class TestPipelineDoPcapAoBanco(unittest.TestCase):
             pendentes = self.redis.xpending(stream, self.settings.group)["pending"]
             self.assertEqual(pendentes, 0)
 
-    def test_reprocessar_nao_duplica_alertas(self):
+    def test_reprocessar_nao_duplica_alertas_nem_predicoes(self):
         antes = self.alertas_por_origem()
+        predicoes = self.consultar("SELECT count(*) FROM ml_predictions")
         consumidor.process_pending(self.redis, self.conexao, self.settings)
         consumidor.process_batch(self.redis, self.conexao, self.settings)
         self.assertEqual(self.alertas_por_origem(), antes)
+        self.assertEqual(
+            self.consultar("SELECT count(*) FROM ml_predictions"), predicoes
+        )
 
     # --- cenario simulado (contagens exatas) ----------------------------------
 
@@ -262,8 +290,10 @@ class TestPipelineDoPcapAoBanco(unittest.TestCase):
             "HAVING count(DISTINCT a.source) = 2"
         )
         self.assertEqual(compartilhados, [("ICMP", 0)])  # o ping flood
+        # 27 com alerta de regra + a inundacao UDP (so ML) + a sessao web normal,
+        # que nao vira alerta mas tem a predicao gravada em ml_predictions.
         (fluxos,) = self.consultar("SELECT count(*) FROM flows")[0]
-        self.assertEqual(fluxos, 28)  # 27 de regra + a inundacao UDP so de ML
+        self.assertEqual(fluxos, 29)
 
     def test_ml_pega_a_inundacao_udp_que_nenhuma_regra_viu(self):
         if not self.simulado:
