@@ -23,6 +23,7 @@ from services.suricata.publisher import (
 
 # Campos de ids:suricata_alerts, na ordem do contrato.
 CAMPOS_CONTRATO = [
+    "source",
     "flow_id",
     "timestamp",
     "src_ip",
@@ -105,6 +106,7 @@ class TestPayloadContrato(unittest.TestCase):
         self.assertEqual(
             payload,
             {
+                "source": "regra",
                 "flow_id": "1234567890123456",
                 "timestamp": "2026-12-19T10:00:00.123456+0000",
                 "src_ip": "192.168.56.101",
