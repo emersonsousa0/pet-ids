@@ -95,8 +95,11 @@ class TestIntegracaoRedis(unittest.TestCase):
 
     def setUp(self):
         self.stream = f"ids:teste:suricata_alerts:{uuid.uuid4().hex}"
-        self.addCleanup(self.cliente.delete, self.stream)
-        self.publisher = RedisStreamPublisher(self.cliente, stream=self.stream)
+        self.dedup_set = f"{self.stream}:seen"
+        self.addCleanup(self.cliente.delete, self.stream, self.dedup_set)
+        self.publisher = RedisStreamPublisher(
+            self.cliente, stream=self.stream, dedup_set=self.dedup_set
+        )
 
     def mensagens(self):
         return self.cliente.xrange(self.stream)
@@ -133,11 +136,7 @@ class TestIntegracaoRedis(unittest.TestCase):
         process_eve_file(self.eve, self.publisher)
 
         mensagens = self.mensagens()
-        self.assertEqual(len(mensagens), 2 * self.esperado)
-        ids = [id_mensagem for id_mensagem, _ in mensagens]
-        self.assertEqual(len(set(ids)), len(ids))
-        payloads = [campos["payload"] for _, campos in mensagens]
-        self.assertEqual(payloads[: self.esperado], payloads[self.esperado :])
+        self.assertEqual(len(mensagens), self.esperado)
 
     def test_ordem_do_eve_e_mantida(self):
         process_eve_file(self.eve, self.publisher)
