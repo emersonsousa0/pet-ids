@@ -16,6 +16,7 @@ from typing import Any
 import redis
 
 FIELDNAMES = [
+    "flow_id",
     "src_ip",
     "src_port",
     "dst_ip",
@@ -126,6 +127,7 @@ def build_row(event: dict[str, Any]) -> dict[str, Any]:
     same_endpoints = int(bool(src_ip) and src_ip == dst_ip and src_port == dst_port)
 
     return {
+        "flow_id": str(event.get("flow_id") or ""),
         "src_ip": src_ip,
         "src_port": src_port,
         "dst_ip": dst_ip,

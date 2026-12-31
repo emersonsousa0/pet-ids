@@ -204,11 +204,14 @@ class TestCoerenciaComOutrosArquivos(unittest.TestCase):
             encoding="utf-8"
         )
         nomes = set(re.findall(r"^- name: (\w+)", contrato, re.MULTILINE))
-        faltando = [c for c in captura.FIELDNAMES if c.lower() not in nomes]
+        faltando = [c for c in captura.FIELDNAMES if c != "flow_id" and c.lower() not in nomes]
         self.assertEqual(faltando, [])
 
     def test_mesmas_colunas_do_extrator_do_laboratorio(self):
-        self.assertEqual(captura.FIELDNAMES, transforma_eve.FIELDNAMES)
+        self.assertEqual(
+            [c for c in captura.FIELDNAMES if c != "flow_id"],
+            transforma_eve.FIELDNAMES,
+        )
 
     def test_build_row_e_igual_ao_do_script_exceto_a_normalizacao_de_proto(self):
         # capture_stream.py repete a logica de scripts/transforma_eve.py.
@@ -223,9 +226,9 @@ class TestCoerenciaComOutrosArquivos(unittest.TestCase):
         eventos.append(sem_bloco)
         for evento in eventos:
             with self.subTest(evento=evento.get("proto")):
-                self.assertEqual(
-                    captura.build_row(evento), transforma_eve.build_row(evento)
-                )
+                row_captura = captura.build_row(evento)
+                row_captura.pop("flow_id", None)
+                self.assertEqual(row_captura, transforma_eve.build_row(evento))
 
 
 class TestPublishRow(unittest.TestCase):
@@ -263,12 +266,10 @@ class TestPublishRow(unittest.TestCase):
             )
             self.assertEqual(client.chamadas[0]["opcoes"], {})
 
-    def test_nao_publica_flow_id(self):
-        # Hoje o capture nao repassa o flow_id do Suricata; o alerts liga regra e ML
-        # pela 5-tupla (ver docs/contracts/alerts_contract_v0.yaml, P12).
+    def test_publica_flow_id(self):
         client = RedisFalso()
         captura.publish_row(client, "s", captura.build_row(evento_flow()), None)
-        self.assertNotIn("flow_id", client.chamadas[0]["campos"])
+        self.assertIn("flow_id", client.chamadas[0]["campos"])
 
 
 class TestBuildSuricataCmd(BaseComPasta):

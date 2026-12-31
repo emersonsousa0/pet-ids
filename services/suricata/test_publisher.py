@@ -113,6 +113,31 @@ class TestSuricataPublisher(unittest.TestCase):
                 self.publisher,
             )
 
+    def test_deduplicate_repeated_alert(self):
+        seen = set()
+
+        def fake_sadd(_key: str, member: str) -> int:
+            if member in seen:
+                return 0
+            seen.add(member)
+            return 1
+
+        self.client.sadd = fake_sadd
+        event = {
+            "event_type": "alert",
+            "flow_id": 42,
+            "timestamp": "2026-12-30T10:00:00+00:00",
+            "src_ip": "10.0.0.1",
+            "src_port": 1234,
+            "dest_ip": "10.0.0.2",
+            "dest_port": 80,
+            "proto": "TCP",
+            "alert": {"signature_id": 1001, "signature": "Test Rule"},
+        }
+        self.assertTrue(self.publisher.publish_event(event))
+        self.assertFalse(self.publisher.publish_event(event))
+        self.assertEqual(len(self.client.messages), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

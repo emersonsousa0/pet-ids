@@ -126,7 +126,7 @@ class TestInferenceParaAlerts(unittest.TestCase):
         predicao = modelos.MLPrediction.model_validate(mensagem_de_ml(evento_flow()))
         self.assertEqual(predicao.score, 0.93)
         self.assertEqual((predicao.model_name, predicao.model_version), ("rf", "3"))
-        self.assertIsNone(predicao.flow_id)  # o capture nao publica flow_id
+        self.assertEqual(predicao.flow_id, "1234567890123456")
 
     def test_predicao_acima_do_limiar_vira_alerta_de_ml(self):
         predicao = modelos.MLPrediction.model_validate(mensagem_de_ml(evento_flow()))

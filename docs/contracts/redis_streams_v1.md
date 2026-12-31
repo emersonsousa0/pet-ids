@@ -27,6 +27,7 @@ Fluxos de rede extraídos de eventos `event_type == "flow"` do `eve.json` do Sur
 
 ```json
 {
+  "source": "regra",
   "flow_id": "1234567890123456",
   "timestamp": "2026-12-16T14:00:00.123456+0000",
   "src_ip": "192.168.56.101",
