@@ -23,6 +23,7 @@ class TestCaptureStream(unittest.TestCase):
     def test_build_row(self) -> None:
         event = {
             "event_type": "flow",
+            "flow_id": 987654321,
             "src_ip": "192.168.1.10",
             "src_port": 12345,
             "dest_ip": "10.0.0.5",
@@ -40,6 +41,7 @@ class TestCaptureStream(unittest.TestCase):
             },
         }
         row = build_row(event)
+        self.assertEqual(row["flow_id"], "987654321")
         self.assertEqual(row["src_ip"], "192.168.1.10")
         self.assertEqual(row["dst_ip"], "10.0.0.5")
         self.assertEqual(row["proto"], "TCP")

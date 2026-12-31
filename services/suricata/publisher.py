@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,10 @@ from typing import Any, Protocol
 ALERTS_STREAM = os.getenv(
     "REDIS_ALERTS_STREAM",
     "ids:suricata_alerts",
+)
+ALERTS_DEDUP_SET = os.getenv(
+    "REDIS_ALERTS_DEDUP_SET",
+    "ids:suricata_alerts:seen",
 )
 
 
@@ -45,6 +50,15 @@ def transform_alert(event: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+def alert_dedup_key(payload: dict[str, Any]) -> str:
+    """Gera chave deterministica para deduplicar alertas ao reprocessar PCAPs."""
+    raw = "|".join(
+        str(payload.get(k, ""))
+        for k in ("flow_id", "timestamp", "src_ip", "src_port", "dst_ip", "dst_port", "proto", "signature_id")
+    )
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
 class RedisStreamPublisher:
     """Publica alertas no Redis Streams."""
 
@@ -52,15 +66,21 @@ class RedisStreamPublisher:
         self,
         client: RedisClient,
         stream: str = ALERTS_STREAM,
+        dedup_set: str = ALERTS_DEDUP_SET,
     ) -> None:
         self.client = client
         self.stream = stream
+        self.dedup_set = dedup_set
 
     def publish_event(self, event: dict[str, Any]) -> bool:
-        """Publica o evento se ele for um alerta."""
+        """Publica o evento se ele for um alerta e ainda nao tiver sido publicado."""
         payload = transform_alert(event)
 
         if payload is None:
+            return False
+
+        sadd = getattr(self.client, "sadd", None)
+        if callable(sadd) and sadd(self.dedup_set, alert_dedup_key(payload)) == 0:
             return False
 
         self.client.xadd(
